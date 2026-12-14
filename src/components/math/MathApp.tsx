@@ -33,20 +33,26 @@ type MathScreen =
 
 interface MathAppProps {
   progress: MultProgress;
+  availableStars: number;
   onUpdate: (updater: (prev: MultProgress) => MultProgress) => void;
   soundEffectsEnabled: boolean;
   onToggleSound: () => void;
   equippedAccessories: string[];
   onChangeBranch: (b: AppBranch) => void;
+  onOpenWardrobe: () => void;
+  onOpenParent: () => void;
 }
 
 export const MathApp: React.FC<MathAppProps> = ({
   progress,
+  availableStars,
   onUpdate,
   soundEffectsEnabled,
   onToggleSound,
   equippedAccessories,
   onChangeBranch,
+  onOpenWardrobe,
+  onOpenParent,
 }) => {
   const [screen, setScreen] = useState<MathScreen>({ type: 'home' });
 
@@ -192,6 +198,7 @@ export const MathApp: React.FC<MathAppProps> = ({
   return (
     <MathHomeView
       progress={progress}
+      availableStars={availableStars}
       soundEffectsEnabled={soundEffectsEnabled}
       equippedAccessories={equippedAccessories}
       onToggleSound={onToggleSound}
@@ -201,6 +208,8 @@ export const MathApp: React.FC<MathAppProps> = ({
       onOpenRiddles={openRiddles}
       onOpenTricky={openTricky}
       onOpenGrid={() => go({ type: 'grid' })}
+      onOpenWardrobe={onOpenWardrobe}
+      onOpenParent={onOpenParent}
     />
   );
 };

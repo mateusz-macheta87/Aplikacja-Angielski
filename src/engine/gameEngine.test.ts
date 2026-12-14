@@ -19,6 +19,7 @@ import {
   getAvailableStars,
   getCurrentStreak,
   getLast7DaysCalendar,
+  getSharedAvailableStars,
   getVisualKey,
   validateLessonModuleJson,
 } from './gameEngine';
@@ -217,4 +218,12 @@ test('getCurrentStreak counts consecutive days and keeps a streak alive until to
   assert.equal(getCurrentStreak(['2026-11-20', '2026-11-22'], ref), 1, 'gap breaks the streak');
   assert.equal(getCurrentStreak(['2026-11-20'], ref), 0, 'streak ended two days ago');
   assert.equal(getCurrentStreak(['2026-10-31', '2026-11-01'], new Date(2026, 10, 1, 9)), 2, 'across months');
+});
+
+test('getSharedAvailableStars combines English and Multiplication stars safely', () => {
+  assert.equal(getSharedAvailableStars({ stars: 4, starsSpent: 0 }, 6), 10);
+  assert.equal(getSharedAvailableStars({ stars: 4, starsSpent: 7 }, 6), 3);
+  assert.equal(getSharedAvailableStars({ stars: 2, starsSpent: 10 }, 3), 0);
+  assert.equal(getSharedAvailableStars({ stars: 5, starsSpent: 0 }, -4), 5);
+  assert.equal(getSharedAvailableStars({ stars: 5, starsSpent: 0 }, Number.NaN), 5);
 });

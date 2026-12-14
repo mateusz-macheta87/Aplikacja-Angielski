@@ -288,7 +288,12 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
       }`}
       aria-live="polite"
     >
-      {shown || ' '}
+      {shown || (
+        <span
+          aria-hidden="true"
+          className="inline-block w-1 h-10 sm:h-12 rounded-full bg-[#4C8EE0]/55 motion-safe:animate-pulse"
+        />
+      )}
     </span>
   );
 
@@ -327,9 +332,9 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-[1fr_minmax(300px,340px)] gap-5 items-start">
         {/* Question + help */}
         <section className="storybook-card rounded-[30px] p-5 sm:p-7 flex flex-col items-center gap-5 min-h-[340px]">
-          <div className="flex items-center gap-3 self-stretch">
+          <div className="flex items-center gap-3.5 self-stretch">
             <MascotAvatar
-              size="sm"
+              size="md"
               equippedAccessories={equippedAccessories}
               mood={phase === 'correct' ? 'cheer' : phase === 'wrong' ? 'encourage' : 'thinking'}
             />
@@ -391,13 +396,25 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
                 </div>
               ) : (
                 <>
-                  <DotArray rows={fact.a} cols={fact.b} className="shrink-0" />
+                  <DotArray
+                    rows={fact.a}
+                    cols={fact.b}
+                    interactive
+                    onRowCounted={(_r, total) => {
+                      playToneEffect('tap', soundEffectsEnabled);
+                      speakMathClips([`n:${total}`], String(total));
+                    }}
+                    className="shrink-0"
+                  />
                   <div className="space-y-2 text-center sm:text-left">
                     <p className="text-base font-bold text-[#3E2F2B]">
                       {dotRowsText(fact.a, fact.b)}
                     </p>
                     <p className="font-display text-lg font-bold text-[#2F6DB5] tabular-nums break-words">
                       {phase === 'ask' ? repeatedAdditionPrompt(fact) : repeatedAdditionText(fact)}
+                    </p>
+                    <p className="text-xs font-semibold text-[#755F51]">
+                      Stukaj rzędy koralików, żeby policzyć po {fact.b}.
                     </p>
                     {(phase === 'wrong' || phase === 'correct') && (
                       <p className="text-sm font-bold text-[#755F51] tabular-nums">

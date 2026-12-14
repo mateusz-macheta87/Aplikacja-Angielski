@@ -19,3 +19,12 @@ To regenerate (run inside `scripts/math-voice/`):
 
 Needs `ffmpeg`. If a clip is missing the app falls back to the device's Polish
 speech synthesis.
+
+## Liczby do liczenia koralików (`n:N`) i „Kliknij Graj dalej!”
+
+Interaktywna tablica kropek odczytuje sumę policzonych rzędów (np. „dwanaście”).
+Nagrano tylko sumy, które mogą wystąpić (31 liczb od 1 do 50), słownie: cyfry
+z kropką model czytał jako liczebniki porządkowe („pierwszy”). Punkty cięcia
+(`extra_cuts.json`) wyznaczono w ciszy między słowami,
+a poprawność potwierdzono transkrypcją (ElevenLabs Scribe). Źródła: `b11.mp3`
+(liczby) i `b10.mp3` (końcówka „Kliknij Graj dalej!”).

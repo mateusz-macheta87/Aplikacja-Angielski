@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Play, RotateCcw, Timer, Zap } from 'lucide-react';
+import { Play, RotateCcw, Timer } from 'lucide-react';
 import {
   MultFact,
   MultProgress,
@@ -8,6 +8,7 @@ import {
   starsForLightning,
 } from '../../engine/multiplication';
 import { playToneEffect, speakMathClips } from '../../engine/audioEngine';
+import { STORYBOOK_ART } from '../../data/storybookArt';
 import { StorybookCelebrationCard } from '../storybook/StorybookCelebrationCard';
 import { MathShell } from './MathShell';
 
@@ -189,7 +190,14 @@ export const MathLightningView: React.FC<MathLightningViewProps> = ({
     return (
       <MathShell title="Błyskawica" onBack={onBack}>
         <section className="storybook-card rounded-[30px] p-7 sm:p-10 max-w-xl mx-auto text-center space-y-5">
-          <Zap className="w-16 h-16 mx-auto fill-[#F5A623] text-[#D9820B]" aria-hidden="true" />
+          <div className="w-28 h-28 mx-auto rounded-3xl watercolor-frame overflow-hidden flex items-center justify-center">
+            <img
+              src={STORYBOOK_ART.gameLightning}
+              alt="Bajkowa błyskawica z gwiazdkami"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover scale-[1.06]"
+            />
+          </div>
           <h2 className="font-display text-3xl font-bold text-[#3E2F2B]">Ile zdążysz w minutę?</h2>
           <p className="text-lg font-semibold text-[#755F51]">
             Wybieraj dobre wyniki jak najszybciej. Działania są z tabliczek, które już ćwiczysz.

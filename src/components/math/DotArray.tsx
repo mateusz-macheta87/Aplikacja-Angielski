@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { RotateCcw } from 'lucide-react';
 import { dotRowsText } from '../../engine/multiplication';
 
 interface DotArrayProps {
@@ -6,42 +7,156 @@ interface DotArrayProps {
   cols: number;
   /** Rows already "counted" are drawn solid; others faint. Default: all. */
   highlightRows?: number;
+  /** Enables Montessori row-by-row interactive skip-counting. */
+  interactive?: boolean;
+  onRowCounted?: (countedRows: number, runningTotal: number) => void;
   size?: 'sm' | 'md';
   className?: string;
 }
 
-const ROW_COLORS = ['#F2A430', '#4C8EE0'];
+const ROW_BEADS = [
+  {
+    bg: 'radial-gradient(circle at 32% 30%, #FFE29A 0%, #F4A938 55%, #D9820B 100%)',
+    shadow: '0 2px 4px rgba(185, 110, 12, 0.30), inset 0 1px 1px rgba(255,255,255,0.65)',
+    text: 'text-[#A86209]',
+    rowHover: 'hover:bg-[#FFF2D4]/70',
+    rowActive: 'bg-[#FFF5DF]',
+  },
+  {
+    bg: 'radial-gradient(circle at 32% 30%, #B8D9FC 0%, #5597E6 55%, #2D6CB8 100%)',
+    shadow: '0 2px 4px rgba(38, 97, 166, 0.28), inset 0 1px 1px rgba(255,255,255,0.65)',
+    text: 'text-[#235DA3]',
+    rowHover: 'hover:bg-[#E8F2FD]/70',
+    rowActive: 'bg-[#EDF5FE]',
+  },
+];
 
-/** a rows of b dots — the picture behind "a × b". Rows alternate colour so groups are easy to count. */
+/**
+ * a rows of b storybook wooden beads — the visual model behind "a × b".
+ * When `interactive` is true, tapping any row (or the step button) highlights
+ * rows sequentially and shows the running skip-count beside each counted row.
+ */
 export const DotArray: React.FC<DotArrayProps> = ({
   rows,
   cols,
-  highlightRows = rows,
+  highlightRows,
+  interactive = false,
+  onRowCounted,
   size = 'md',
   className = '',
 }) => {
-  const dot = size === 'sm' ? 'w-3 h-3' : cols > 7 ? 'w-4 h-4' : 'w-5 h-5';
+  const [steppedRows, setSteppedRows] = useState(0);
+
+  useEffect(() => {
+    setSteppedRows(0);
+  }, [rows, cols]);
+
+  const activeHighlight =
+    typeof highlightRows === 'number'
+      ? highlightRows
+      : interactive && steppedRows > 0
+        ? steppedRows
+        : rows;
+
+  const dot = size === 'sm' ? 'w-3.5 h-3.5' : cols > 7 ? 'w-4 h-4 sm:w-5 sm:h-5' : 'w-5 h-5 sm:w-6 sm:h-6';
   const gap = size === 'sm' ? 'gap-1' : 'gap-1.5';
+
+  const handleRowSelect = (targetRows: number) => {
+    if (!interactive) return;
+    const clamped = Math.max(0, Math.min(rows, targetRows));
+    setSteppedRows(clamped);
+    if (clamped > 0) {
+      onRowCounted?.(clamped, clamped * cols);
+    }
+  };
+
+  const handleStepNext = () => {
+    if (steppedRows >= rows) {
+      setSteppedRows(0);
+    } else {
+      handleRowSelect(steppedRows + 1);
+    }
+  };
+
   return (
-    <div
-      role="img"
-      aria-label={dotRowsText(rows, cols)}
-      className={`inline-flex flex-col ${gap} ${className}`}
-    >
-      {Array.from({ length: rows }, (_, r) => (
-        <div key={r} className={`flex ${gap}`}>
-          {Array.from({ length: cols }, (_, c) => (
-            <span
-              key={c}
-              className={`${dot} rounded-full transition-opacity duration-300`}
-              style={{
-                backgroundColor: ROW_COLORS[r % 2],
-                opacity: r < highlightRows ? 1 : 0.22,
-              }}
-            />
-          ))}
-        </div>
-      ))}
+    <div className={`inline-flex flex-col items-center gap-2.5 ${className}`}>
+      <div
+        role="img"
+        aria-label={dotRowsText(rows, cols)}
+        className={`inline-flex flex-col ${interactive ? 'gap-1' : gap}`}
+      >
+        {Array.from({ length: rows }, (_, r) => {
+          const palette = ROW_BEADS[r % 2];
+          const isLit = r < activeHighlight;
+          const isCounted = interactive && r < steppedRows;
+          const runningSum = (r + 1) * cols;
+
+          const beads = (
+            <span className={`inline-flex items-center ${gap}`}>
+              {Array.from({ length: cols }, (_, c) => (
+                <span
+                  key={c}
+                  className={`${dot} rounded-full transition-all duration-200 ${
+                    isLit ? 'scale-100 opacity-100' : 'scale-90 opacity-25'
+                  }`}
+                  style={{
+                    background: palette.bg,
+                    boxShadow: isLit ? palette.shadow : 'none',
+                  }}
+                />
+              ))}
+            </span>
+          );
+
+          if (!interactive) {
+            return (
+              <div key={r} className="flex items-center">
+                {beads}
+              </div>
+            );
+          }
+
+          return (
+            <button
+              key={r}
+              type="button"
+              onClick={() => handleRowSelect(r + 1)}
+              aria-label={`Policz do rzędu ${r + 1}: ${runningSum}`}
+              className={`flex items-center justify-between gap-3 px-2.5 py-1 rounded-xl transition-colors ${
+                isCounted ? palette.rowActive : palette.rowHover
+              }`}
+            >
+              {beads}
+              <span
+                className={`min-w-[2ch] text-right font-display text-sm sm:text-base font-bold tabular-nums transition-opacity ${
+                  isCounted ? `${palette.text} opacity-100` : 'text-[#C4B29F] opacity-40'
+                }`}
+              >
+                {isCounted ? runningSum : '·'}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {interactive && rows > 1 && (
+        <button
+          type="button"
+          onClick={handleStepNext}
+          className="min-h-[40px] px-4 rounded-full bg-white border-2 border-[#EBDAC5] hover:border-[#D9BE9C] text-xs sm:text-sm font-bold text-[#3E2F2B] inline-flex items-center gap-1.5 transition-colors shadow-[0_2px_6px_rgba(120,90,60,0.08)]"
+        >
+          {steppedRows >= rows ? (
+            <>
+              <RotateCcw className="w-3.5 h-3.5 text-[#755F51]" aria-hidden="true" />
+              Policz od nowa
+            </>
+          ) : steppedRows === 0 ? (
+            `Licz po ${cols} (1 z ${rows})`
+          ) : (
+            `Kolejny rząd (+${cols})`
+          )}
+        </button>
+      )}
     </div>
   );
 };

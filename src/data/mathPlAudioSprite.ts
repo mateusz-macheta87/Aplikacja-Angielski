@@ -1,10 +1,11 @@
 // Polish narration for the multiplication branch (ElevenLabs, voice "Nikola").
-// One audio sprite: /assets/audio/math_pl_9418ddd0.mp3 — 261 clips, start/end in seconds.
+// One audio sprite: /assets/audio/math_pl_50bc4415.mp3 — 293 clips, start/end in seconds.
 // Keys: q:AxB "Ile to A razy B?", a:AxB "A razy B to C.", r:AxB "A razy ile to C?",
-// plus celebrate:*, lightning:*, riddle:almost and greet:* phrases.
+// n:N bare numbers for counting dot rows, plus celebrate:*, lightning:*, riddle:almost
+// and greet:* phrases (greet:go = "Kliknij Graj dalej!").
 // Regenerate with the scripts described in scripts/README-math-voice.md.
 
-export const MATH_PL_SPRITE_FILE = 'assets/audio/math_pl_9418ddd0.mp3';
+export const MATH_PL_SPRITE_FILE = 'assets/audio/math_pl_50bc4415.mp3';
 
 export const MATH_PL_SPRITE: Record<string, [number, number]> = {
   "q:1x1": [0.000, 1.703],
@@ -268,4 +269,36 @@ export const MATH_PL_SPRITE: Record<string, [number, number]> = {
   "greet:mixed": [511.553, 514.330],
   "greet:test": [514.450, 517.507],
   "greet:done": [517.627, 521.464],
+  "n:1": [521.584, 522.534],
+  "n:2": [522.654, 523.474],
+  "n:3": [523.594, 524.324],
+  "n:4": [524.444, 525.294],
+  "n:5": [525.414, 526.164],
+  "n:6": [526.284, 527.134],
+  "n:7": [527.254, 528.134],
+  "n:8": [528.254, 529.114],
+  "n:9": [529.234, 530.114],
+  "n:10": [530.234, 531.144],
+  "n:12": [531.264, 532.374],
+  "n:14": [532.494, 533.464],
+  "n:15": [533.584, 534.544],
+  "n:16": [534.664, 535.854],
+  "n:18": [535.974, 536.984],
+  "n:20": [537.104, 537.964],
+  "n:21": [538.084, 539.424],
+  "n:24": [539.544, 540.734],
+  "n:25": [540.854, 542.014],
+  "n:27": [542.134, 543.284],
+  "n:28": [543.404, 544.574],
+  "n:30": [544.694, 545.504],
+  "n:32": [545.624, 546.894],
+  "n:35": [547.014, 548.144],
+  "n:36": [548.264, 549.394],
+  "n:40": [549.514, 550.414],
+  "n:42": [550.534, 551.854],
+  "n:45": [551.974, 553.164],
+  "n:48": [553.284, 554.544],
+  "n:49": [554.664, 555.874],
+  "n:50": [555.994, 556.814],
+  "greet:go": [556.934, 558.394],
 };

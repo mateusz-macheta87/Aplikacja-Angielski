@@ -168,7 +168,13 @@ test('every fact, riddle and greeting has a recorded Polish clip', async () => {
     assert.ok(MATH_PL_SPRITE[answerClipKey(fact)], fact.key);
   }
   for (const s of stops) assert.ok(MATH_PL_SPRITE[`greet:${s.id}`], s.id);
-  for (const k of ['greet:done', 'celebrate:3', 'celebrate:ok', 'celebrate:try', 'lightning:record', 'lightning:fast', 'riddle:almost']) {
+  // Every running total the interactive dot array can announce (k rows × b dots).
+  for (const fact of ALL_FACTS) {
+    for (let rows = 1; rows <= fact.a; rows++) {
+      assert.ok(MATH_PL_SPRITE[`n:${rows * fact.b}`], `n:${rows * fact.b}`);
+    }
+  }
+  for (const k of ['greet:go', 'greet:done', 'celebrate:3', 'celebrate:ok', 'celebrate:try', 'lightning:record', 'lightning:fast', 'riddle:almost']) {
     assert.ok(MATH_PL_SPRITE[k], k);
   }
   let prevEnd = -1;

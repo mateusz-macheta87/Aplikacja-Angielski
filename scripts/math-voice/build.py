@@ -12,6 +12,11 @@ W=json.load(open('extras_words.json'))
 for i,(k,(a,e)) in enumerate(zip(B[9]['keys'],W)):
     nxt=W[i+1][0] if i+1<len(W) else e+0.3
     items.append((k,'b9.mp3',max(0,a-0.05),min(nxt-0.04,e+0.18)))
+# Numbers spoken by the interactive dot array + "Kliknij Graj dalej!" (cut at
+# silences between words confirmed by a speech-to-text pass).
+X=json.load(open('extra_cuts.json'))
+for k,(a,e) in X['numbers']: items.append((k,'b11.mp3',a,e))
+items.append(('greet:go','b10.mp3',*X['greet:go']))
 GAP=0.12
 sr=44100
 files=[]

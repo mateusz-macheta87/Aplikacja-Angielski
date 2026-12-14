@@ -179,6 +179,5 @@ export const DEMO_SCIENCE_MODULE: LessonModule = {
 
 export const BUILT_IN_MODULES: LessonModule[] = [
   UNIT1_CLOTHES_MODULE,
-  DEMO_MATH_MODULE,
   DEMO_SCIENCE_MODULE,
 ];

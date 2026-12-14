@@ -92,16 +92,26 @@ export const MathGridView: React.FC<MathGridViewProps> = ({ progress, soundEffec
                     }
                     const m = getFactMastery(progress.facts[`${a}x${b}`]);
                     const isSel = a === sel.a && b === sel.b;
-                    const inLine = a === sel.a || b === sel.b;
+                    const inRow = a === sel.a && !isSel;
+                    const inCol = b === sel.b && !isSel;
+                    const cellTone = isSel
+                      ? `${MASTERY_STYLE[m]} ring-4 ring-[#4C8EE0] shadow-md scale-110 relative z-10`
+                      : inRow
+                        ? m === 'new'
+                          ? 'bg-[#FFF4DC] text-[#7A4E0B] border-[#F2C672]'
+                          : `${MASTERY_STYLE[m]} ring-2 ring-[#F2A430]/60`
+                        : inCol
+                          ? m === 'new'
+                            ? 'bg-[#EAF3FD] text-[#1F5698] border-[#9EC4F0]'
+                            : `${MASTERY_STYLE[m]} ring-2 ring-[#4C8EE0]/55`
+                          : MASTERY_STYLE[m];
                     return (
                       <td key={b}>
                         <button
                           type="button"
                           onClick={() => pick(a, b)}
                           aria-label={`${a} razy ${b} to ${a * b}`}
-                          className={`w-7 h-7 sm:w-12 sm:h-12 min-h-0! rounded-lg sm:rounded-xl border sm:border-2 font-display text-xs sm:text-lg font-bold tabular-nums transition-transform ${
-                            MASTERY_STYLE[m]
-                          } ${isSel ? 'ring-4 ring-[#4C8EE0] scale-110 relative z-10' : inLine ? 'brightness-[.97]' : ''}`}
+                          className={`w-7 h-7 sm:w-12 sm:h-12 min-h-0! rounded-lg sm:rounded-xl border sm:border-2 font-display text-xs sm:text-lg font-bold tabular-nums transition-all ${cellTone}`}
                         >
                           {a * b}
                         </button>
@@ -129,7 +139,15 @@ export const MathGridView: React.FC<MathGridViewProps> = ({ progress, soundEffec
           <p className="font-display text-5xl font-bold text-[#3E2F2B] tabular-nums">
             {sel.a} <span className="text-[#F2A430]">×</span> {sel.b} = {sel.a * sel.b}
           </p>
-          <DotArray rows={sel.a} cols={sel.b} />
+          <DotArray
+            rows={sel.a}
+            cols={sel.b}
+            interactive
+            onRowCounted={(_r, total) => {
+              playToneEffect('tap', soundEffectsEnabled);
+              speakMathClips([`n:${total}`], String(total));
+            }}
+          />
           <p className="font-display text-lg font-bold text-[#2F6DB5] tabular-nums break-words max-w-full">
             {repeatedAdditionText(selFact)}
           </p>

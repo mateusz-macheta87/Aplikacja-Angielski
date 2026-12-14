@@ -21,6 +21,7 @@ interface StorybookHomeViewProps {
   modules: LessonModule[];
   activeModule: LessonModule;
   progress: ModuleProgress;
+  availableStars?: number;
   soundEffectsEnabled: boolean;
   onToggleSound: () => void;
   onOpenScreen: (screen: ChildScreen) => void;
@@ -33,6 +34,7 @@ export const StorybookHomeView: React.FC<StorybookHomeViewProps> = ({
   modules,
   activeModule,
   progress,
+  availableStars: sharedAvailableStars,
   soundEffectsEnabled,
   onToggleSound,
   onOpenScreen,
@@ -46,7 +48,7 @@ export const StorybookHomeView: React.FC<StorybookHomeViewProps> = ({
   const holdHintTimerRef = useRef<number | null>(null);
   const holdCompletedRef = useRef(false);
 
-  const availableStars = getAvailableStars(progress);
+  const availableStars = sharedAvailableStars ?? getAvailableStars(progress);
   const calendarDays = getLast7DaysCalendar(progress.completedDates);
   const todayDone = calendarDays[calendarDays.length - 1]?.isDone;
   const streak = getCurrentStreak(progress.completedDates);
