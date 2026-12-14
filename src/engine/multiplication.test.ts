@@ -1,0 +1,157 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  ALL_FACTS,
+  MULT_STOPS,
+  applyAnswer,
+  buildFactorChoices,
+  buildProductChoices,
+  buildQuestions,
+  createEmptyMultProgress,
+  getFactMastery,
+  getLightningPool,
+  getNextMultStop,
+  getTableFacts,
+  getTrickyFacts,
+  normalizeMultProgress,
+  parseFactKey,
+  pickFacts,
+  repeatedAdditionText,
+  dotRowsText,
+  starsForPractice,
+  starsForTest,
+} from './multiplication';
+
+function seeded(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 0x100000000;
+  };
+}
+
+test('facts cover factors 1–10 with product at most 50', () => {
+  assert.ok(ALL_FACTS.every((f) => f.product <= 50 && f.a >= 1 && f.b >= 1 && f.a <= 10 && f.b <= 10));
+  assert.ok(ALL_FACTS.some((f) => f.key === '5x10'));
+  assert.ok(ALL_FACTS.some((f) => f.key === '7x7'));
+  assert.ok(!ALL_FACTS.some((f) => f.key === '6x9'));
+  assert.equal(new Set(ALL_FACTS.map((f) => f.key)).size, ALL_FACTS.length);
+});
+
+test('table facts include both orders and stay in range', () => {
+  const seven = getTableFacts(7);
+  assert.ok(seven.some((f) => f.key === '7x3') && seven.some((f) => f.key === '3x7'));
+  assert.ok(seven.every((f) => f.a === 7 || f.b === 7));
+  assert.ok(!seven.some((f) => f.key === '7x8'));
+});
+
+test('every table stop has facts', () => {
+  for (const stop of MULT_STOPS) {
+    if (stop.kind === 'table') assert.ok(getTableFacts(stop.table!).length >= 8, stop.id);
+  }
+});
+
+test('choices contain the answer once and no duplicates', () => {
+  for (let seed = 1; seed < 40; seed += 1) {
+    const rng = seeded(seed);
+    for (const fact of ALL_FACTS) {
+      const c = buildProductChoices(fact, rng);
+      assert.equal(c.length, 4);
+      assert.equal(new Set(c).size, 4);
+      assert.equal(c.filter((n) => n === fact.product).length, 1);
+      assert.ok(c.every((n) => n > 0));
+      const f = buildFactorChoices(fact, rng);
+      assert.equal(new Set(f).size, f.length);
+      assert.ok(f.includes(fact.b) && f.length >= 3);
+    }
+  }
+});
+
+test('pickFacts does not repeat a fact before the pool is used up', () => {
+  const pool = getTableFacts(2);
+  const picked = pickFacts(pool, createEmptyMultProgress(), pool.length, seeded(3));
+  assert.equal(new Set(picked.map((f) => f.key)).size, pool.length);
+  const many = pickFacts(pool, createEmptyMultProgress(), 40, seeded(9));
+  for (let i = 1; i < many.length; i += 1) assert.notEqual(many[i].key, many[i - 1].key);
+});
+
+test('weak facts are picked more often than mastered ones', () => {
+  const p = createEmptyMultProgress();
+  const pool = getTableFacts(3);
+  for (const f of pool) p.facts[f.key] = { box: 5, correct: 9, wrong: 0 };
+  p.facts['3x4'] = { box: 0, correct: 1, wrong: 4 };
+  let hits = 0;
+  const rng = seeded(11);
+  for (let i = 0; i < 300; i += 1) {
+    if (pickFacts(pool, p, 1, rng)[0].key === '3x4') hits += 1;
+  }
+  // uniform would be 300 / pool.length ≈ 16
+  assert.ok(hits > 50, `hits=${hits}`);
+});
+
+test('Leitner boxes: correct promotes, wrong demotes, help holds', () => {
+  let s = applyAnswer(undefined, true);
+  assert.deepEqual(s, { box: 1, correct: 1, wrong: 0 });
+  s = applyAnswer(s, true, true);
+  assert.equal(s.box, 1);
+  s = applyAnswer({ box: 4, correct: 4, wrong: 0 }, false);
+  assert.equal(s.box, 2);
+  assert.equal(getFactMastery(undefined), 'new');
+  assert.equal(getFactMastery({ box: 3, correct: 3, wrong: 0 }), 'mastered');
+  assert.equal(getFactMastery({ box: 0, correct: 0, wrong: 2 }), 'hard');
+});
+
+test('questions: missing-factor answer is the second factor', () => {
+  const qs = buildQuestions(getTableFacts(5), createEmptyMultProgress(), 10, seeded(5), {
+    type: 'missing',
+  });
+  assert.equal(qs.length, 10);
+  for (const q of qs) {
+    assert.equal(q.answer, q.fact.b);
+    assert.ok(q.choices!.includes(q.fact.b));
+  }
+});
+
+test('normalizeMultProgress drops junk and clamps values', () => {
+  const p = normalizeMultProgress({
+    facts: { '3x4': { box: 99, correct: 2, wrong: -1 }, '9x9': { box: 1 }, junk: {} },
+    stopStars: { 'table-2': 7, evil: 3 },
+    stars: -5,
+    completedDates: ['2026-01-01', 'nope', 3],
+  });
+  assert.deepEqual(Object.keys(p.facts), ['3x4']);
+  assert.equal(p.facts['3x4'].box, 5);
+  assert.equal(p.facts['3x4'].wrong, 0);
+  assert.deepEqual(p.stopStars, { 'table-2': 3 });
+  assert.equal(p.stars, 0);
+  assert.deepEqual(p.completedDates, ['2026-01-01']);
+  assert.deepEqual(normalizeMultProgress('x'), createEmptyMultProgress());
+  assert.equal(parseFactKey('__proto__'), null);
+});
+
+test('next stop, lightning pool and tricky facts', () => {
+  const p = createEmptyMultProgress();
+  assert.equal(getNextMultStop(p)?.id, 'table-2');
+  p.stopStars['table-2'] = 2;
+  assert.equal(getNextMultStop(p)?.id, 'table-10');
+  const pool = getLightningPool(p);
+  assert.ok(pool.every((f) => [2, 10].includes(f.a) || [2, 10].includes(f.b)));
+  p.facts['2x3'] = { box: 0, correct: 0, wrong: 2 };
+  p.facts['2x4'] = { box: 4, correct: 4, wrong: 1 };
+  assert.deepEqual(getTrickyFacts(p).map((f) => f.key), ['2x3']);
+});
+
+test('stars and helper texts', () => {
+  assert.equal(starsForPractice(10, 1), 3);
+  assert.equal(starsForPractice(10, 3), 2);
+  assert.equal(starsForPractice(10, 6), 1);
+  assert.equal(starsForTest(20, 18), 3);
+  assert.equal(starsForTest(20, 9), 0);
+  assert.equal(repeatedAdditionText({ a: 3, b: 4, product: 12, key: '3x4' }), '4 + 4 + 4 = 12');
+});
+
+test('dot picture text agrees in number', () => {
+  assert.equal(dotRowsText(2, 8), '2 rzędy po 8 kropek');
+  assert.equal(dotRowsText(4, 2), '4 rzędy po 2 kropki');
+  assert.equal(dotRowsText(5, 1), '5 rzędów po 1 kropce');
+});

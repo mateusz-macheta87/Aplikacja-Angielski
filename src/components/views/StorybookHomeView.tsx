@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CalendarCheck, Flame, Lock, Play, Star, Timer, Volume2, VolumeX } from 'lucide-react';
-import { ChildScreen, LessonModule, ModuleProgress } from '../../types/curriculum';
+import { AppBranch, ChildScreen, LessonModule, ModuleProgress } from '../../types/curriculum';
+import { BranchSwitcher } from '../storybook/BranchSwitcher';
 import {
   formatStarsPl,
   getAvailableStars,
@@ -25,6 +26,7 @@ interface StorybookHomeViewProps {
   onOpenScreen: (screen: ChildScreen) => void;
   onClaimTreasure: () => void;
   onSelectModule: (id: string) => void;
+  onChangeBranch: (branch: AppBranch) => void;
 }
 
 export const StorybookHomeView: React.FC<StorybookHomeViewProps> = ({
@@ -36,6 +38,7 @@ export const StorybookHomeView: React.FC<StorybookHomeViewProps> = ({
   onOpenScreen,
   onClaimTreasure,
   onSelectModule,
+  onChangeBranch,
 }) => {
   const [holdProgress, setHoldProgress] = useState(0);
   const [holdHintVisible, setHoldHintVisible] = useState(false);
@@ -113,6 +116,8 @@ export const StorybookHomeView: React.FC<StorybookHomeViewProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-16 space-y-6">
+      <BranchSwitcher branch="english" onChange={onChangeBranch} />
+
       {/* 1. Cozy Storybook Header */}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
