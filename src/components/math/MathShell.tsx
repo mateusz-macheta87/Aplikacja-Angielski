@@ -23,6 +23,7 @@ export const MathShell: React.FC<MathShellProps> = ({
       <button
         type="button"
         onClick={onBack}
+        aria-label="Wróć do mnożenia"
         className="btn-puffy-white min-h-[46px] px-4 rounded-full inline-flex items-center gap-2 font-display font-bold text-[#3E2F2B] shrink-0"
       >
         <ArrowLeft className="w-5 h-5" aria-hidden="true" />

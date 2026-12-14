@@ -16,6 +16,7 @@ import {
   normalizeMultProgress,
   parseFactKey,
   pickFacts,
+  repeatedAdditionPrompt,
   repeatedAdditionText,
   dotRowsText,
   starsForPractice,
@@ -62,7 +63,8 @@ test('choices contain the answer once and no duplicates', () => {
       assert.ok(c.every((n) => n > 0));
       const f = buildFactorChoices(fact, rng);
       assert.equal(new Set(f).size, f.length);
-      assert.ok(f.includes(fact.b) && f.length >= 3);
+      assert.ok(f.includes(fact.b));
+      assert.equal(f.length, 4);
     }
   }
 });
@@ -148,6 +150,7 @@ test('stars and helper texts', () => {
   assert.equal(starsForTest(20, 18), 3);
   assert.equal(starsForTest(20, 9), 0);
   assert.equal(repeatedAdditionText({ a: 3, b: 4, product: 12, key: '3x4' }), '4 + 4 + 4 = 12');
+  assert.equal(repeatedAdditionPrompt({ a: 3, b: 4, product: 12, key: '3x4' }), '4 + 4 + 4 = ?');
 });
 
 test('dot picture text agrees in number', () => {

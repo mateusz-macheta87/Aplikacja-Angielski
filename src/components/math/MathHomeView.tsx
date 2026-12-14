@@ -43,18 +43,20 @@ interface MathHomeViewProps {
 }
 
 function StopBadge({ stop, big = false }: { stop: MultStop; big?: boolean }) {
-  const size = big ? 'w-16 h-16 text-3xl' : 'w-14 h-14 text-2xl';
+  const size = big
+    ? 'w-16 h-16 text-3xl'
+    : 'w-11 h-11 text-xl sm:w-14 sm:h-14 sm:text-2xl';
   if (stop.kind === 'mixed') {
     return (
       <span className={`${size} rounded-2xl bg-[#EAF2FC] text-[#2F6DB5] flex items-center justify-center shrink-0`}>
-        <Shuffle className="w-7 h-7" aria-hidden="true" />
+        <Shuffle className="w-6 h-6 sm:w-7 sm:h-7" aria-hidden="true" />
       </span>
     );
   }
   if (stop.kind === 'test') {
     return (
       <span className={`${size} rounded-2xl bg-[#FFF1D6] text-[#C27A12] flex items-center justify-center shrink-0`}>
-        <Trophy className="w-7 h-7" aria-hidden="true" />
+        <Trophy className="w-6 h-6 sm:w-7 sm:h-7" aria-hidden="true" />
       </span>
     );
   }
@@ -267,7 +269,7 @@ export const MathHomeView: React.FC<MathHomeViewProps> = ({
                     onOpenStop(stop);
                   }}
                   aria-label={`${stop.num}. ${stop.title}${stars ? `, ${stars} na 3 gwiazdki` : ''}${isCurrent ? ', tu jesteś' : ''}`}
-                  className={`relative w-full h-full min-h-[96px] rounded-3xl p-3.5 flex items-center gap-3 text-left border-2 transition-transform active:translate-y-0.5 ${
+                  className={`relative w-full h-full min-h-[96px] rounded-3xl p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3 text-left border-2 transition-transform active:translate-y-0.5 ${
                     isCurrent
                       ? 'bg-white border-[#55B373] shadow-[0_0_0_4px_rgba(85,179,115,0.18)]'
                       : stars > 0
@@ -282,7 +284,7 @@ export const MathHomeView: React.FC<MathHomeViewProps> = ({
                   )}
                   <StopBadge stop={stop} />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-display text-lg font-bold text-[#3E2F2B] leading-tight">
+                    <span className="block font-display text-base sm:text-lg font-bold text-[#3E2F2B] leading-tight">
                       {stop.title}
                     </span>
                     <span className="mt-1 flex items-center gap-0.5" aria-hidden="true">

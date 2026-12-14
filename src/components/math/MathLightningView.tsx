@@ -41,19 +41,46 @@ export const MathLightningView: React.FC<MathLightningViewProps> = ({
   const scoreRef = useRef(0);
   const bestBefore = useRef(progress.bestLightning);
   const lastKey = useRef('');
+  const flashTimerRef = useRef<number | null>(null);
+  const runningRef = useRef(false);
+  const onFinishRef = useRef(onFinish);
+  const soundRef = useRef(soundEffectsEnabled);
+  const poolRef = useRef(pool);
+  const progressRef = useRef(progress);
+
+  runningRef.current = running;
+  onFinishRef.current = onFinish;
+  soundRef.current = soundEffectsEnabled;
+  poolRef.current = pool;
+  progressRef.current = progress;
+
+  useEffect(
+    () => () => {
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+    },
+    []
+  );
 
   const nextQuestion = () => {
-    let q = buildQuestions(pool, progress, 1, Math.random, { withChoices: true })[0];
-    if (q && q.fact.key === lastKey.current && pool.length > 1) {
-      q = buildQuestions(pool, progress, 1, Math.random, { withChoices: true })[0];
+    const activePool = poolRef.current;
+    const activeProgress = progressRef.current;
+    let q = buildQuestions(activePool, activeProgress, 1, Math.random, { withChoices: true })[0];
+    if (q && q.fact.key === lastKey.current && activePool.length > 1) {
+      q = buildQuestions(activePool, activeProgress, 1, Math.random, { withChoices: true })[0];
     }
     lastKey.current = q?.fact.key ?? '';
     setQuestion(q ?? null);
   };
 
   const start = () => {
+    if (flashTimerRef.current !== null) {
+      window.clearTimeout(flashTimerRef.current);
+      flashTimerRef.current = null;
+    }
     playToneEffect('tap', soundEffectsEnabled);
     scoreRef.current = 0;
+    bestBefore.current = progress.bestLightning;
+    runningRef.current = true;
     setScore(0);
     setTimeLeft(ROUND_SECONDS);
     setDone(false);
@@ -65,26 +92,27 @@ export const MathLightningView: React.FC<MathLightningViewProps> = ({
   useEffect(() => {
     if (!running) return;
     const id = window.setInterval(() => {
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          window.clearInterval(id);
-          setRunning(false);
-          setDone(true);
-          const final = scoreRef.current;
-          onFinish(final, starsForLightning(final));
-          playToneEffect('fanfare', soundEffectsEnabled);
-          return 0;
-        }
-        return t - 1;
-      });
+      setTimeLeft((t) => (t <= 1 ? 0 : t - 1));
     }, 1000);
     return () => window.clearInterval(id);
-    // onFinish identity changes each render of the parent; the round only needs to start once
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running]);
 
+  useEffect(() => {
+    if (!running || done || timeLeft > 0) return;
+    if (flashTimerRef.current !== null) {
+      window.clearTimeout(flashTimerRef.current);
+      flashTimerRef.current = null;
+    }
+    runningRef.current = false;
+    setRunning(false);
+    setDone(true);
+    const final = scoreRef.current;
+    onFinishRef.current(final, starsForLightning(final));
+    playToneEffect('fanfare', soundRef.current);
+  }, [running, done, timeLeft]);
+
   const choose = (value: number) => {
-    if (!question || flash || !running) return;
+    if (!question || flash || !runningRef.current) return;
     const ok = value === question.answer;
     onAnswer(question.fact.key, ok);
     setFlash({ value, ok });
@@ -95,8 +123,13 @@ export const MathLightningView: React.FC<MathLightningViewProps> = ({
     } else {
       playToneEffect('tryAgain', soundEffectsEnabled);
     }
-    window.setTimeout(
+    if (flashTimerRef.current !== null) {
+      window.clearTimeout(flashTimerRef.current);
+    }
+    flashTimerRef.current = window.setTimeout(
       () => {
+        flashTimerRef.current = null;
+        if (!runningRef.current) return;
         setFlash(null);
         nextQuestion();
       },

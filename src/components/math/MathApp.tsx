@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import {
-  ALL_FACTS,
   MULT_STOPS,
+  MultFact,
   MultProgress,
   MultStop,
   applyAnswer,
@@ -19,7 +19,15 @@ import { MathGridView } from './MathGridView';
 
 type MathScreen =
   | { type: 'home' }
-  | { type: 'practice'; mode: PracticeMode; title: string; stopId?: string; source: 'stop' | 'riddles' | 'tricky' }
+  | {
+      type: 'practice';
+      mode: PracticeMode;
+      title: string;
+      stopId?: string;
+      source: 'stop' | 'riddles' | 'tricky';
+      pool: MultFact[];
+      count: number;
+    }
   | { type: 'lightning' }
   | { type: 'grid' };
 
@@ -88,33 +96,71 @@ export const MathApp: React.FC<MathAppProps> = ({
       title: stop.kind === 'table' ? `Tabliczka ${stop.title.toLowerCase()}` : stop.title,
       stopId: stop.id,
       source: 'stop',
+      pool: getStopFacts(stop),
+      count: stop.kind === 'test' ? 20 : stop.kind === 'mixed' ? 12 : 10,
     });
 
-  if (screen.type === 'practice') {
-    const stop = MULT_STOPS.find((s) => s.id === screen.stopId);
+  const openRiddles = () =>
+    go({
+      type: 'practice',
+      mode: 'riddle',
+      title: 'Zagadki',
+      source: 'riddles',
+      pool: getLightningPool(progress),
+      count: 10,
+    });
+
+  const openTricky = () => {
     const tricky = getTrickyFacts(progress);
-    const pool =
-      screen.source === 'stop' && stop
-        ? getStopFacts(stop)
-        : screen.source === 'tricky' && tricky.length > 0
-          ? tricky
-          : screen.source === 'riddles'
-            ? getLightningPool(progress)
-            : ALL_FACTS;
-    const count = stop?.kind === 'test' ? 20 : stop?.kind === 'mixed' ? 12 : 10;
+    if (tricky.length === 0) {
+      goHome();
+      return;
+    }
+    go({
+      type: 'practice',
+      mode: 'practice',
+      title: 'Trudne działania',
+      source: 'tricky',
+      pool: tricky,
+      count: Math.min(10, tricky.length),
+    });
+  };
+
+  if (screen.type === 'practice') {
+    const canPlayAgain =
+      screen.source !== 'tricky' || getTrickyFacts(progress).length > 0;
+    const handlePlayAgain = () => {
+      if (screen.source === 'stop' && screen.stopId) {
+        const stop = MULT_STOPS.find((s) => s.id === screen.stopId);
+        if (stop) {
+          openStop(stop);
+          return;
+        }
+      }
+      if (screen.source === 'riddles') {
+        openRiddles();
+        return;
+      }
+      if (screen.source === 'tricky') {
+        openTricky();
+        return;
+      }
+      go({ ...screen });
+    };
     return (
       <MathPracticeView
         key={round}
         title={screen.title}
         mode={screen.mode}
-        pool={pool}
-        count={count}
+        pool={screen.pool}
+        count={screen.count}
         progress={progress}
         soundEffectsEnabled={soundEffectsEnabled}
         equippedAccessories={equippedAccessories}
+        canPlayAgain={canPlayAgain}
         onAnswer={recordAnswer}
         onFinish={(stars) => recordSession(stars, screen.stopId)}
-        onPlayAgain={() => go({ ...screen })}
+        onPlayAgain={handlePlayAgain}
         onBack={goHome}
       />
     );
@@ -148,10 +194,8 @@ export const MathApp: React.FC<MathAppProps> = ({
       onChangeBranch={onChangeBranch}
       onOpenStop={openStop}
       onOpenLightning={() => go({ type: 'lightning' })}
-      onOpenRiddles={() => go({ type: 'practice', mode: 'riddle', title: 'Zagadki', source: 'riddles' })}
-      onOpenTricky={() =>
-        go({ type: 'practice', mode: 'practice', title: 'Trudne działania', source: 'tricky' })
-      }
+      onOpenRiddles={openRiddles}
+      onOpenTricky={openTricky}
       onOpenGrid={() => go({ type: 'grid' })}
     />
   );

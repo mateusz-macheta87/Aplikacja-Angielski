@@ -306,10 +306,19 @@ export function buildProductChoices(fact: MultFact, rng: Rng, count = 4): number
 /** Choices for a × ? = product: the missing factor b. */
 export function buildFactorChoices(fact: MultFact, rng: Rng, count = 4): number[] {
   const { b } = fact;
-  const candidates = [b - 1, b + 1, b - 2, b + 2, b + 3].filter(
+  const candidates = [b - 1, b + 1, b - 2, b + 2, b - 3, b + 3].filter(
     (n) => n >= 1 && n <= MAX_FACTOR && n !== b
   );
   const wrong = shuffle(Array.from(new Set(candidates)), rng).slice(0, count - 1);
+  if (wrong.length < count - 1) {
+    const rest = shuffle(
+      Array.from({ length: MAX_FACTOR }, (_, i) => i + 1).filter(
+        (n) => n !== b && !wrong.includes(n)
+      ),
+      rng
+    );
+    wrong.push(...rest.slice(0, count - 1 - wrong.length));
+  }
   return shuffle([b, ...wrong], rng).sort((x, y) => x - y);
 }
 
@@ -385,6 +394,11 @@ export function starsForLightning(score: number): number {
 /** "4 + 4 + 4 = 12": a groups of b. */
 export function repeatedAdditionText(fact: MultFact): string {
   return `${Array.from({ length: fact.a }, () => fact.b).join(' + ')} = ${fact.product}`;
+}
+
+/** "4 + 4 + 4 = ?": repeated addition hint without revealing the product. */
+export function repeatedAdditionPrompt(fact: MultFact): string {
+  return `${Array.from({ length: fact.a }, () => fact.b).join(' + ')} = ?`;
 }
 
 /** "4, 8, 12": counting by b, a times. */

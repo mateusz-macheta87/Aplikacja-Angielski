@@ -7,6 +7,7 @@ import {
   buildFactorChoices,
   buildQuestions,
   dotRowsText,
+  repeatedAdditionPrompt,
   repeatedAdditionText,
   skipCountSequence,
   speakableAnswer,
@@ -14,7 +15,7 @@ import {
   starsForPractice,
   starsForTest,
 } from '../../engine/multiplication';
-import { playToneEffect, speakText } from '../../engine/audioEngine';
+import { playToneEffect, speakText, stopSpeaking } from '../../engine/audioEngine';
 import { MascotAvatar } from '../storybook/MascotAvatar';
 import { StorybookCelebrationCard } from '../storybook/StorybookCelebrationCard';
 import { DotArray } from './DotArray';
@@ -30,6 +31,7 @@ interface MathPracticeViewProps {
   progress: MultProgress;
   soundEffectsEnabled: boolean;
   equippedAccessories: string[];
+  canPlayAgain?: boolean;
   onAnswer: (factKey: string, correct: boolean, helped: boolean) => void;
   onFinish: (stars: number) => void;
   onPlayAgain: () => void;
@@ -40,6 +42,11 @@ type Phase = 'ask' | 'correct' | 'wrong';
 
 const MAX_REQUEUES = 3;
 
+interface QueueEntry {
+  question: MultQuestion;
+  isRequeue: boolean;
+}
+
 export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
   title,
   mode,
@@ -48,15 +55,16 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
   progress,
   soundEffectsEnabled,
   equippedAccessories,
+  canPlayAgain = true,
   onAnswer,
   onFinish,
   onPlayAgain,
   onBack,
 }) => {
-  const [queue, setQueue] = useState<MultQuestion[]>(() =>
+  const [queue, setQueue] = useState<QueueEntry[]>(() =>
     buildQuestions(pool, progress, count, Math.random, {
       type: mode === 'riddle' ? 'missing' : 'product',
-    })
+    }).map((question) => ({ question, isRequeue: false }))
   );
   const [index, setIndex] = useState(0);
   const [input, setInput] = useState('');
@@ -65,27 +73,33 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
   const [usedHelp, setUsedHelp] = useState(false);
   const [missedThis, setMissedThis] = useState(false);
   const [wrongChoices, setWrongChoices] = useState<number[]>([]);
-  const [mistakes, setMistakes] = useState(0);
+  const [initialMistakes, setInitialMistakes] = useState(0);
   const [requeues, setRequeues] = useState(0);
   const [finishedStars, setFinishedStars] = useState<number | null>(null);
   const timerRef = useRef<number | null>(null);
   // timers fire with the closure of the moment they were set, so read live values from refs
-  const mistakesRef = useRef(0);
+  const initialCountRef = useRef(queue.length);
+  const initialMistakesRef = useRef(0);
   const queueLenRef = useRef(queue.length);
   queueLenRef.current = queue.length;
 
-  const question = queue[index];
+  const entry = queue[index];
+  const question = entry?.question;
   const allowHelp = mode !== 'test';
   const finished = finishedStars !== null;
+  const inputLocked =
+    finished || phase === 'correct' || (mode === 'test' && phase === 'wrong');
 
   useEffect(
     () => () => {
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      stopSpeaking();
     },
     []
   );
 
   const goNext = useCallback(() => {
+    stopSpeaking();
     setInput('');
     setPhase('ask');
     setHelpOpen(false);
@@ -93,20 +107,20 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
     setMissedThis(false);
     setWrongChoices([]);
     if (index + 1 >= queueLenRef.current) {
-      const m = mistakesRef.current;
-      const stars = mode === 'test' ? starsForTest(count, count - m) : starsForPractice(count, m);
+      const total = initialCountRef.current;
+      const m = initialMistakesRef.current;
+      const stars = mode === 'test' ? starsForTest(total, total - m) : starsForPractice(total, m);
       setFinishedStars(stars);
       onFinish(stars);
       playToneEffect('fanfare', soundEffectsEnabled);
       return;
     }
     setIndex((i) => i + 1);
-  }, [index, mode, count, onFinish, soundEffectsEnabled]);
+  }, [index, mode, onFinish, soundEffectsEnabled]);
 
   const submit = useCallback(
     (value: number) => {
-      if (!question || phase === 'correct' || finished) return;
-      if (mode === 'test' && phase === 'wrong') return;
+      if (!entry || !question || inputLocked) return;
 
       if (value === question.answer) {
         if (!missedThis) onAnswer(question.fact.key, true, usedHelp);
@@ -121,8 +135,10 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
       if (mode === 'riddle') setWrongChoices((w) => [...w, value]);
       if (!missedThis) {
         onAnswer(question.fact.key, false, usedHelp);
-        mistakesRef.current += 1;
-        setMistakes(mistakesRef.current);
+        if (!entry.isRequeue) {
+          initialMistakesRef.current += 1;
+          setInitialMistakes(initialMistakesRef.current);
+        }
         setMissedThis(true);
         if (mode !== 'test' && requeues < MAX_REQUEUES) {
           // the same fact comes back once more at the end of the round
@@ -131,7 +147,7 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
             choices: mode === 'riddle' ? buildFactorChoices(question.fact, Math.random) : undefined,
           };
           queueLenRef.current += 1;
-          setQueue((q) => [...q, again]);
+          setQueue((q) => [...q, { question: again, isRequeue: true }]);
           setRequeues((r) => r + 1);
         }
       }
@@ -140,38 +156,55 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
         timerRef.current = window.setTimeout(goNext, 1800);
       } else {
         setHelpOpen(true);
-        speakText(speakableAnswer(question.fact), { lang: 'pl-PL' });
+        if (mode !== 'riddle') {
+          speakText(speakableAnswer(question.fact), { lang: 'pl-PL' });
+        }
       }
     },
-    [question, phase, finished, mode, missedThis, usedHelp, onAnswer, soundEffectsEnabled, goNext, requeues]
+    [entry, question, inputLocked, mode, missedThis, usedHelp, onAnswer, soundEffectsEnabled, goNext, requeues]
   );
 
   const pressDigit = useCallback(
     (d: string) => {
-      if (phase === 'correct' || finished) return;
-      if (mode === 'test' && phase === 'wrong') return;
+      if (inputLocked) return;
       playToneEffect('tap', soundEffectsEnabled);
       setInput((prev) => (prev.length >= 2 ? prev : prev === '0' ? d : prev + d));
     },
-    [phase, finished, mode, soundEffectsEnabled]
+    [inputLocked, soundEffectsEnabled]
   );
 
+  const pressBackspace = useCallback(() => {
+    if (inputLocked) return;
+    setInput((p) => p.slice(0, -1));
+  }, [inputLocked]);
+
   const confirm = useCallback(() => {
-    if (input.length === 0) return;
+    if (inputLocked || input.length === 0) return;
     submit(Number(input));
-  }, [input, submit]);
+  }, [inputLocked, input, submit]);
 
   // physical keyboard (iPad with keyboard, laptop)
   useEffect(() => {
     if (mode === 'riddle') return;
     const onKey = (e: KeyboardEvent) => {
-      if (/^[0-9]$/.test(e.key)) pressDigit(e.key);
-      else if (e.key === 'Backspace') setInput((p) => p.slice(0, -1));
-      else if (e.key === 'Enter') confirm();
+      if (/^[0-9]$/.test(e.key)) {
+        pressDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        pressBackspace();
+      } else if (e.key === 'Enter') {
+        if (
+          e.target instanceof HTMLElement &&
+          e.target.closest('button, a, input, select, textarea')
+        ) {
+          return;
+        }
+        confirm();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [mode, pressDigit, confirm]);
+  }, [mode, pressDigit, pressBackspace, confirm]);
 
   const openHelp = () => {
     playToneEffect('tap', soundEffectsEnabled);
@@ -180,30 +213,37 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
   };
 
   if (finished) {
-    const correctFirstTry = count - mistakes;
+    const initialCount = initialCountRef.current;
+    const correctFirstTry = Math.max(0, initialCount - initialMistakes);
     return (
       <MathShell title={title} onBack={onBack}>
         <StorybookCelebrationCard
           title={finishedStars >= 3 ? 'Mistrzowsko!' : finishedStars >= 1 ? 'Brawo!' : 'Dobra próba!'}
           subtitle={
             mode === 'test'
-              ? `Dobrze: ${correctFirstTry} z ${count}.`
-              : mistakes === 0
-                ? `Wszystkie ${count} działań bez pomyłki!`
-                : `Dobrze za pierwszym razem: ${correctFirstTry} z ${count}. Trudne działania wrócą w powtórce.`
+              ? `Dobrze: ${correctFirstTry} z ${initialCount}.`
+              : initialMistakes === 0
+                ? initialCount === 1
+                  ? '1 działanie bez pomyłki!'
+                  : initialCount <= 4
+                    ? `Wszystkie ${initialCount} działania bez pomyłki!`
+                    : `Wszystkie ${initialCount} działań bez pomyłki!`
+                : `Dobrze za pierwszym razem: ${correctFirstTry} z ${initialCount}. Trudne działania wrócą w powtórce.`
           }
           starsCount={finishedStars}
           equippedAccessories={equippedAccessories}
           actions={
             <>
-              <button
-                type="button"
-                onClick={onPlayAgain}
-                className="btn-puffy-white min-h-[56px] px-6 rounded-full font-display text-lg font-bold inline-flex items-center gap-2"
-              >
-                <RotateCcw className="w-5 h-5" aria-hidden="true" />
-                Jeszcze raz
-              </button>
+              {canPlayAgain && (
+                <button
+                  type="button"
+                  onClick={onPlayAgain}
+                  className="btn-puffy-white min-h-[56px] px-6 rounded-full font-display text-lg font-bold inline-flex items-center gap-2"
+                >
+                  <RotateCcw className="w-5 h-5" aria-hidden="true" />
+                  Jeszcze raz
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onBack}
@@ -348,11 +388,13 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
                       {dotRowsText(fact.a, fact.b)}
                     </p>
                     <p className="font-display text-lg font-bold text-[#2F6DB5] tabular-nums break-words">
-                      {repeatedAdditionText(fact)}
+                      {phase === 'ask' ? repeatedAdditionPrompt(fact) : repeatedAdditionText(fact)}
                     </p>
-                    <p className="text-sm font-bold text-[#755F51] tabular-nums">
-                      Licz co {fact.b}: {skipCountSequence(fact).join(', ')}
-                    </p>
+                    {(phase === 'wrong' || phase === 'correct') && (
+                      <p className="text-sm font-bold text-[#755F51] tabular-nums">
+                        Licz co {fact.b}: {skipCountSequence(fact).join(', ')}
+                      </p>
+                    )}
                   </div>
                 </>
               )}
@@ -392,31 +434,34 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
                 <button
                   key={d}
                   type="button"
+                  disabled={inputLocked}
                   onClick={() => pressDigit(d)}
-                  className="btn-puffy-white min-h-[68px] rounded-2xl font-display text-3xl font-bold text-[#3E2F2B] tabular-nums"
+                  className="btn-puffy-white min-h-[68px] rounded-2xl font-display text-3xl font-bold text-[#3E2F2B] tabular-nums disabled:opacity-50"
                 >
                   {d}
                 </button>
               ))}
               <button
                 type="button"
-                onClick={() => setInput((p) => p.slice(0, -1))}
+                disabled={inputLocked}
+                onClick={pressBackspace}
                 aria-label="Usuń cyfrę"
-                className="btn-puffy-white min-h-[68px] rounded-2xl flex items-center justify-center text-[#755F51]"
+                className="btn-puffy-white min-h-[68px] rounded-2xl flex items-center justify-center text-[#755F51] disabled:opacity-50"
               >
                 <Delete className="w-7 h-7" aria-hidden="true" />
               </button>
               <button
                 type="button"
+                disabled={inputLocked}
                 onClick={() => pressDigit('0')}
-                className="btn-puffy-white min-h-[68px] rounded-2xl font-display text-3xl font-bold text-[#3E2F2B]"
+                className="btn-puffy-white min-h-[68px] rounded-2xl font-display text-3xl font-bold text-[#3E2F2B] disabled:opacity-50"
               >
                 0
               </button>
               <button
                 type="button"
                 onClick={confirm}
-                disabled={input.length === 0}
+                disabled={inputLocked || input.length === 0}
                 aria-label="Sprawdź"
                 className="btn-puffy-green min-h-[68px] rounded-2xl flex items-center justify-center disabled:opacity-45"
               >

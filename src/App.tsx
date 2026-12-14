@@ -14,6 +14,7 @@ import {
   loadAppState,
   saveAppState,
 } from './engine/storage';
+import { createEmptyMultProgress } from './engine/multiplication';
 import { formatLocalDateKey, getAvailableStars } from './engine/gameEngine';
 import { preloadAudioSprite, stopSpeaking } from './engine/audioEngine';
 import { STICKERS_CATALOG, WARDROBE_ACCESSORIES } from './data/rewardsCatalog';
@@ -614,6 +615,7 @@ export default function App() {
             modules={allModules}
             activeModule={activeModule}
             progressByModule={appState.progressByModule}
+            multProgress={appState.multiplication}
             speechRate={appState.speechRate}
             onChangeSpeechRate={(rate) =>
               setAppState((prev) => ({ ...prev, speechRate: rate }))
@@ -622,6 +624,12 @@ export default function App() {
             onAddCustomModule={handleAddCustomModule}
             onDeleteCustomModule={handleDeleteCustomModule}
             onResetProgress={handleResetProgress}
+            onResetMultProgress={() =>
+              setAppState((prev) => ({
+                ...prev,
+                multiplication: createEmptyMultProgress(),
+              }))
+            }
             onBackToMap={() => navigateTo({ type: 'map' })}
           />
         )}

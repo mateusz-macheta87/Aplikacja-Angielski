@@ -51,16 +51,16 @@ export const MathGridView: React.FC<MathGridViewProps> = ({ progress, soundEffec
   return (
     <MathShell title="Tabliczka mnożenia" onBack={onBack}>
       <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-5 items-start">
-        <section className="storybook-card rounded-[30px] p-3 sm:p-4 overflow-x-auto">
-          <table className="border-separate border-spacing-1 mx-auto" aria-label="Tabliczka mnożenia do 50">
+        <section className="storybook-card rounded-[30px] p-2 sm:p-4 overflow-x-auto">
+          <table className="border-separate border-spacing-0.5 sm:border-spacing-1 mx-auto" aria-label="Tabliczka mnożenia do 50">
             <thead>
               <tr>
-                <th className="w-9 h-9 sm:w-12 sm:h-12 font-display text-lg text-[#F2A430]">×</th>
+                <th className="w-7 h-7 sm:w-12 sm:h-12 font-display text-sm sm:text-lg text-[#F2A430]">×</th>
                 {RANGE.map((b) => (
                   <th
                     key={b}
                     scope="col"
-                    className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl font-display text-base sm:text-lg font-bold ${
+                    className={`w-7 h-7 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl font-display text-xs sm:text-lg font-bold ${
                       b === sel.b ? 'bg-[#4C8EE0] text-white' : 'text-[#2F6DB5]'
                     }`}
                   >
@@ -74,7 +74,7 @@ export const MathGridView: React.FC<MathGridViewProps> = ({ progress, soundEffec
                 <tr key={a}>
                   <th
                     scope="row"
-                    className={`rounded-xl font-display text-base sm:text-lg font-bold ${
+                    className={`w-7 h-7 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl font-display text-xs sm:text-lg font-bold ${
                       a === sel.a ? 'bg-[#F2A430] text-white' : 'text-[#C27A12]'
                     }`}
                   >
@@ -84,7 +84,7 @@ export const MathGridView: React.FC<MathGridViewProps> = ({ progress, soundEffec
                     if (!isValidFact(a, b)) {
                       return (
                         <td key={b} aria-hidden="true">
-                          <span className="block w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-[#F4ECE2]/60" />
+                          <span className="block w-7 h-7 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-[#F4ECE2]/60" />
                         </td>
                       );
                     }
@@ -97,7 +97,7 @@ export const MathGridView: React.FC<MathGridViewProps> = ({ progress, soundEffec
                           type="button"
                           onClick={() => pick(a, b)}
                           aria-label={`${a} razy ${b} to ${a * b}`}
-                          className={`w-9 h-9 sm:w-12 sm:h-12 min-h-0! rounded-xl border-2 font-display text-sm sm:text-lg font-bold tabular-nums transition-transform ${
+                          className={`w-7 h-7 sm:w-12 sm:h-12 min-h-0! rounded-lg sm:rounded-xl border sm:border-2 font-display text-xs sm:text-lg font-bold tabular-nums transition-transform ${
                             MASTERY_STYLE[m]
                           } ${isSel ? 'ring-4 ring-[#4C8EE0] scale-110 relative z-10' : inLine ? 'brightness-[.97]' : ''}`}
                         >

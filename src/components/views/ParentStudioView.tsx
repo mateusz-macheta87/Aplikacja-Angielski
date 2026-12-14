@@ -15,18 +15,26 @@ import {
 } from 'lucide-react';
 import { LessonModule, ModuleProgress, SubjectId, VocabItem } from '../../types/curriculum';
 import { computeMasteryPercent, validateLessonModuleJson } from '../../engine/gameEngine';
+import {
+  ALL_FACTS,
+  MULT_STOPS,
+  MultProgress,
+  countMastered,
+} from '../../engine/multiplication';
 import { PWAInstallButton } from '../layout/PWAInstallButton';
 
 interface ParentStudioViewProps {
   modules: LessonModule[];
   activeModule: LessonModule;
   progressByModule: Record<string, ModuleProgress>;
+  multProgress: MultProgress;
   speechRate: 'normal' | 'slow';
   onChangeSpeechRate: (rate: 'normal' | 'slow') => void;
   onSelectModule: (id: string) => void;
   onAddCustomModule: (mod: LessonModule) => void;
   onDeleteCustomModule: (id: string) => void;
   onResetProgress: (moduleId: string) => void;
+  onResetMultProgress: () => void;
   onBackToMap: () => void;
 }
 
@@ -71,16 +79,19 @@ export const ParentStudioView: React.FC<ParentStudioViewProps> = ({
   modules,
   activeModule,
   progressByModule,
+  multProgress,
   speechRate,
   onChangeSpeechRate,
   onSelectModule,
   onAddCustomModule,
   onDeleteCustomModule,
   onResetProgress,
+  onResetMultProgress,
   onBackToMap,
 }) => {
   const [section, setSection] = useState<'progress' | 'builder' | 'architecture'>('progress');
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmMultReset, setConfirmMultReset] = useState(false);
 
   // Quick Module Form state
   const [title, setTitle] = useState('');
@@ -394,6 +405,76 @@ export const ParentStudioView: React.FC<ParentStudioViewProps> = ({
               <p className="mt-1 text-xs text-slate-500">Zapis lokalny w pamięci iPada</p>
             </div>
           </div>
+
+          <section className="rounded-2xl bg-white border border-slate-200 p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h2 className="text-base font-bold text-slate-800">
+                  Mnożenie (tabliczka do 50)
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Osobny postęp dla działu matematycznego — fakty, poziomy i Błyskawica.
+                </p>
+              </div>
+              {!confirmMultReset ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmMultReset(true)}
+                  className="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold inline-flex items-center gap-1.5"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  Resetuj mnożenie
+                </button>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onResetMultProgress();
+                      setConfirmMultReset(false);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
+                  >
+                    Potwierdź reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmMultReset(false)}
+                    className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"
+                  >
+                    Anuluj
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+              <div className="rounded-xl bg-slate-50 border border-slate-100 p-3">
+                <p className="text-xs font-semibold text-slate-500">Opanowane działania</p>
+                <p className="text-xl font-bold text-slate-800 mt-0.5 tabular-nums">
+                  {countMastered(multProgress)} / {ALL_FACTS.length}
+                </p>
+              </div>
+              <div className="rounded-xl bg-slate-50 border border-slate-100 p-3">
+                <p className="text-xs font-semibold text-slate-500">Ukończone etapy</p>
+                <p className="text-xl font-bold text-slate-800 mt-0.5 tabular-nums">
+                  {MULT_STOPS.filter((s) => (multProgress.stopStars[s.id] ?? 0) > 0).length} / {MULT_STOPS.length}
+                </p>
+              </div>
+              <div className="rounded-xl bg-slate-50 border border-slate-100 p-3">
+                <p className="text-xs font-semibold text-slate-500">Rekord Błyskawicy</p>
+                <p className="text-xl font-bold text-slate-800 mt-0.5 tabular-nums">
+                  {multProgress.bestLightning}
+                </p>
+              </div>
+              <div className="rounded-xl bg-slate-50 border border-slate-100 p-3">
+                <p className="text-xs font-semibold text-slate-500">Gwiazdki w mnożeniu</p>
+                <p className="text-xl font-bold text-slate-800 mt-0.5 tabular-nums">
+                  {multProgress.stars}
+                </p>
+              </div>
+            </div>
+          </section>
 
           <section className="rounded-2xl bg-white border border-slate-200 p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
