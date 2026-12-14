@@ -7,7 +7,7 @@ import {
   buildQuestions,
   starsForLightning,
 } from '../../engine/multiplication';
-import { playToneEffect } from '../../engine/audioEngine';
+import { playToneEffect, speakMathClips } from '../../engine/audioEngine';
 import { STORYBOOK_ART } from '../../data/storybookArt';
 import { StorybookCelebrationCard } from '../storybook/StorybookCelebrationCard';
 import { MathShell } from './MathShell';
@@ -110,6 +110,15 @@ export const MathLightningView: React.FC<MathLightningViewProps> = ({
     const final = scoreRef.current;
     onFinishRef.current(final, starsForLightning(final));
     playToneEffect('fanfare', soundRef.current);
+    if (soundRef.current) {
+      const [clip, text] =
+        final > bestBefore.current
+          ? ['lightning:record', 'Nowy rekord!']
+          : starsForLightning(final) > 0
+            ? ['lightning:fast', 'Super szybko!']
+            : ['celebrate:try', 'Dobra próba!'];
+      flashTimerRef.current = window.setTimeout(() => speakMathClips([clip], text), 700);
+    }
   }, [running, done, timeLeft]);
 
   const choose = (value: number) => {

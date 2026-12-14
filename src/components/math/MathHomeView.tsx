@@ -24,7 +24,7 @@ import {
   getCurrentStreak,
   getLast7DaysCalendar,
 } from '../../engine/gameEngine';
-import { playToneEffect, speakText } from '../../engine/audioEngine';
+import { playToneEffect, speakMathClips } from '../../engine/audioEngine';
 import { STORYBOOK_ART } from '../../data/storybookArt';
 import type { AppBranch } from '../../types/curriculum';
 import { MascotAvatar } from '../storybook/MascotAvatar';
@@ -164,12 +164,14 @@ export const MathHomeView: React.FC<MathHomeViewProps> = ({
 
   const greet = () => {
     playToneEffect('tap', soundEffectsEnabled);
-    speakText(
-      nextStop
-        ? `Cześć! Dziś ćwiczymy: ${nextStop.title}. Kliknij Graj dalej!`
-        : 'Brawo! Cała tabliczka zrobiona. Zagraj w Błyskawicę!',
-      { lang: 'pl-PL' }
-    );
+    if (nextStop) {
+      speakMathClips(
+        [`greet:${nextStop.id}`, 'greet:go'],
+        `Cześć! Dziś ćwiczymy: ${nextStop.title}. Kliknij Graj dalej!`
+      );
+    } else {
+      speakMathClips(['greet:done'], 'Brawo! Cała tabliczka zrobiona. Zagraj w Błyskawicę!');
+    }
   };
 
   const extras = [

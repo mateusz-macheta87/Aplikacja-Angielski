@@ -411,6 +411,15 @@ export function speakableQuestion(q: MultQuestion): string {
   return `Ile to ${q.fact.a} razy ${q.fact.b}?`;
 }
 
+/** Key of the recorded clip that reads this question (see data/mathPlAudioSprite). */
+export function questionClipKey(q: MultQuestion): string {
+  return `${q.type === 'missing' ? 'r' : 'q'}:${q.fact.key}`;
+}
+
+export function answerClipKey(fact: MultFact): string {
+  return `a:${fact.a}x${fact.b}`;
+}
+
 export function speakableAnswer(fact: MultFact): string {
   return `${fact.a} razy ${fact.b} to ${fact.product}`;
 }

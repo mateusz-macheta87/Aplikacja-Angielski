@@ -158,3 +158,28 @@ test('dot picture text agrees in number', () => {
   assert.equal(dotRowsText(4, 2), '4 rzędy po 2 kropki');
   assert.equal(dotRowsText(5, 1), '5 rzędów po 1 kropce');
 });
+
+test('every fact, riddle and greeting has a recorded Polish clip', async () => {
+  const { MATH_PL_SPRITE } = await import('../data/mathPlAudioSprite');
+  const { MULT_STOPS: stops, questionClipKey, answerClipKey } = await import('./multiplication');
+  for (const fact of ALL_FACTS) {
+    assert.ok(MATH_PL_SPRITE[questionClipKey({ fact, type: 'product', answer: fact.product })], fact.key);
+    assert.ok(MATH_PL_SPRITE[questionClipKey({ fact, type: 'missing', answer: fact.b })], fact.key);
+    assert.ok(MATH_PL_SPRITE[answerClipKey(fact)], fact.key);
+  }
+  for (const s of stops) assert.ok(MATH_PL_SPRITE[`greet:${s.id}`], s.id);
+  // Every running total the interactive dot array can announce (k rows × b dots).
+  for (const fact of ALL_FACTS) {
+    for (let rows = 1; rows <= fact.a; rows++) {
+      assert.ok(MATH_PL_SPRITE[`n:${rows * fact.b}`], `n:${rows * fact.b}`);
+    }
+  }
+  for (const k of ['greet:go', 'greet:done', 'celebrate:3', 'celebrate:ok', 'celebrate:try', 'lightning:record', 'lightning:fast', 'riddle:almost']) {
+    assert.ok(MATH_PL_SPRITE[k], k);
+  }
+  let prevEnd = -1;
+  for (const [k, [start, end]] of Object.entries(MATH_PL_SPRITE)) {
+    assert.ok(start >= prevEnd && end - start > 0.4 && end - start < 5, k);
+    prevEnd = end;
+  }
+});

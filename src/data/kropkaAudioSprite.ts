@@ -5,7 +5,9 @@
 //  - node2: /assets/aistudio/New_tts_node2_82bc5b9d.mp3 (26 clips, 42.5s — Section B)
 //  - node3: /assets/aistudio/New_tts_node3_7e263853.mp3 (49 clips, 83.4s — Section C)
 
-export type AudioSpriteId = 'main' | 'node1' | 'node2' | 'node3';
+export type AudioSpriteId = 'main' | 'node1' | 'node2' | 'node3' | 'mathPl';
+
+import { MATH_PL_SPRITE_FILE } from './mathPlAudioSprite';
 
 const BASE = ((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/').replace(/\/?$/, '/');
 
@@ -14,6 +16,8 @@ export const AUDIO_SPRITE_URLS: Record<AudioSpriteId, string> = {
   node1: `${BASE}assets/aistudio/New_tts_node1_4e1c5dd3.mp3`,
   node2: `${BASE}assets/aistudio/New_tts_node2_82bc5b9d.mp3`,
   node3: `${BASE}assets/aistudio/New_tts_node3_7e263853.mp3`,
+  // Polish multiplication narration, loaded only when the Mnożenie branch opens
+  mathPl: `${BASE}${MATH_PL_SPRITE_FILE}`,
 };
 
 export const KROPKA_SPRITE_URL = AUDIO_SPRITE_URLS.main;
