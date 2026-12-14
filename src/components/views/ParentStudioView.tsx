@@ -415,6 +415,9 @@ export const ParentStudioView: React.FC<ParentStudioViewProps> = ({
                 <p className="text-xs text-slate-500 mt-0.5">
                   Osobny postęp dla działu matematycznego — fakty, poziomy i Błyskawica.
                 </p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Głos lektorki w mnożeniu: ElevenLabs (głos „Nikola”).
+                </p>
               </div>
               {!confirmMultReset ? (
                 <button

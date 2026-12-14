@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   MULT_STOPS,
   MultFact,
@@ -10,7 +10,7 @@ import {
   getTrickyFacts,
 } from '../../engine/multiplication';
 import { formatLocalDateKey } from '../../engine/gameEngine';
-import { stopSpeaking } from '../../engine/audioEngine';
+import { preloadMathVoice, stopSpeaking } from '../../engine/audioEngine';
 import type { AppBranch } from '../../types/curriculum';
 import { MathHomeView } from './MathHomeView';
 import { MathPracticeView, PracticeMode } from './MathPracticeView';
@@ -49,6 +49,10 @@ export const MathApp: React.FC<MathAppProps> = ({
   onChangeBranch,
 }) => {
   const [screen, setScreen] = useState<MathScreen>({ type: 'home' });
+
+  useEffect(() => {
+    preloadMathVoice();
+  }, []);
   // bump to remount a game for "Jeszcze raz"
   const [round, setRound] = useState(0);
 

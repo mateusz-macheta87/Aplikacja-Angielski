@@ -8,6 +8,7 @@ import {
   AudioSpriteId,
 } from '../data/kropkaAudioSprite';
 import { resolveSpriteSequence } from './spriteResolver';
+import { MATH_PL_SPRITE } from '../data/mathPlAudioSprite';
 
 const ALL_SPRITE_IDS: AudioSpriteId[] = ['main', 'node1', 'node2', 'node3'];
 
@@ -517,4 +518,42 @@ export function speakText(text: string, options: SpeakOptions = {}): void {
 
   // Priority 2: Web Speech API fallback (Polish modules, custom parent modules, unmapped words)
   speakWithWebSpeech(text, lang, rate, token, onStart, onEnd);
+}
+
+/** Starts downloading the Polish multiplication narration (call when the branch opens). */
+export function preloadMathVoice(): void {
+  void prefetchSingleSprite('mathPl');
+}
+
+export function hasMathClip(key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(MATH_PL_SPRITE, key);
+}
+
+/**
+ * Plays recorded Polish clips one after another (ElevenLabs narration).
+ * Falls back to the device's Polish speech synthesis when a clip is missing
+ * or the recording cannot be decoded.
+ */
+export function speakMathClips(keys: string[], fallbackText: string, options: SpeakOptions = {}): void {
+  const { onStart, onEnd } = options;
+  stopSpeaking();
+  const token = playbackToken;
+  const fallback = () => speakWithWebSpeech(fallbackText, 'pl-PL', 'normal', token, onStart, onEnd);
+
+  if (keys.length === 0 || !keys.every(hasMathClip)) {
+    fallback();
+    return;
+  }
+  const cues: AudioSpriteCue[] = keys.map((k) => ({
+    start: MATH_PL_SPRITE[k][0],
+    end: MATH_PL_SPRITE[k][1],
+    spriteId: 'mathPl',
+  }));
+  // create/resume the AudioContext inside the tap that triggered this, for iPad Safari
+  getAudioContext();
+  ensureSpriteBuffer('mathPl').then((buffer) => {
+    if (token !== playbackToken) return;
+    if (buffer) playBufferSequence({ mathPl: buffer }, cues, 1.0, token, onStart, onEnd);
+    else fallback();
+  });
 }

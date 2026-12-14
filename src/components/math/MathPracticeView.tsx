@@ -10,12 +10,14 @@ import {
   repeatedAdditionPrompt,
   repeatedAdditionText,
   skipCountSequence,
+  answerClipKey,
+  questionClipKey,
   speakableAnswer,
   speakableQuestion,
   starsForPractice,
   starsForTest,
 } from '../../engine/multiplication';
-import { playToneEffect, speakText, stopSpeaking } from '../../engine/audioEngine';
+import { playToneEffect, speakMathClips, stopSpeaking } from '../../engine/audioEngine';
 import { MascotAvatar } from '../storybook/MascotAvatar';
 import { StorybookCelebrationCard } from '../storybook/StorybookCelebrationCard';
 import { DotArray } from './DotArray';
@@ -113,6 +115,11 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
       setFinishedStars(stars);
       onFinish(stars);
       playToneEffect('fanfare', soundEffectsEnabled);
+      if (soundEffectsEnabled) {
+        const [clip, text] =
+          stars >= 3 ? ['celebrate:3', 'Mistrzowsko!'] : stars >= 1 ? ['celebrate:ok', 'Brawo!'] : ['celebrate:try', 'Dobra próba!'];
+        timerRef.current = window.setTimeout(() => speakMathClips([clip], text), 700);
+      }
       return;
     }
     setIndex((i) => i + 1);
@@ -157,7 +164,9 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
       } else {
         setHelpOpen(true);
         if (mode !== 'riddle') {
-          speakText(speakableAnswer(question.fact), { lang: 'pl-PL' });
+          speakMathClips([answerClipKey(question.fact)], speakableAnswer(question.fact));
+        } else {
+          speakMathClips(['riddle:almost'], 'Prawie! Policz po kolei.');
         }
       }
     },
@@ -307,7 +316,7 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
       rightSlot={
         <button
           type="button"
-          onClick={() => speakText(speakableQuestion(question), { lang: 'pl-PL' })}
+          onClick={() => speakMathClips([questionClipKey(question)], speakableQuestion(question))}
           aria-label="Przeczytaj działanie na głos"
           className="btn-puffy-white min-h-[46px] min-w-[46px] rounded-full flex items-center justify-center"
         >

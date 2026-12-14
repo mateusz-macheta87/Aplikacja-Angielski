@@ -24,7 +24,7 @@ import {
   getTrickyFacts,
 } from '../../engine/multiplication';
 import { getCurrentStreak, getLast7DaysCalendar } from '../../engine/gameEngine';
-import { playToneEffect, speakText } from '../../engine/audioEngine';
+import { playToneEffect, speakMathClips } from '../../engine/audioEngine';
 import type { AppBranch } from '../../types/curriculum';
 import { MascotAvatar } from '../storybook/MascotAvatar';
 import { BranchSwitcher } from '../storybook/BranchSwitcher';
@@ -90,12 +90,9 @@ export const MathHomeView: React.FC<MathHomeViewProps> = ({
   const streak = getCurrentStreak(progress.completedDates);
 
   const greet = () =>
-    speakText(
-      nextStop
-        ? `Cześć! Dziś ćwiczymy: ${nextStop.title}. Kliknij Graj dalej!`
-        : 'Brawo! Cała tabliczka zrobiona. Zagraj w Błyskawicę!',
-      { lang: 'pl-PL' }
-    );
+    nextStop
+      ? speakMathClips([`greet:${nextStop.id}`], `Cześć! Dziś ćwiczymy: ${nextStop.title}.`)
+      : speakMathClips(['greet:done'], 'Brawo! Cała tabliczka zrobiona. Zagraj w Błyskawicę!');
 
   const extras = [
     {

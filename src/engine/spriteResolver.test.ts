@@ -22,18 +22,21 @@ test('all 345 sprite cues across all 4 MP3 files have strictly valid monotonic t
     node1: 25,
     node2: 26,
     node3: 49,
+    mathPl: 0,
   };
   const prevEndBySprite: Record<AudioSpriteId, number> = {
     main: 0,
     node1: 0,
     node2: 0,
     node3: 0,
+    mathPl: 0,
   };
   const countBySprite: Record<AudioSpriteId, number> = {
     main: 0,
     node1: 0,
     node2: 0,
     node3: 0,
+    mathPl: 0,
   };
 
   for (const [phrase, cue] of entries) {

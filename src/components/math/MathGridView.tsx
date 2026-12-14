@@ -9,9 +9,10 @@ import {
   getFactMastery,
   isValidFact,
   repeatedAdditionText,
+  answerClipKey,
   speakableAnswer,
 } from '../../engine/multiplication';
-import { playToneEffect, speakText } from '../../engine/audioEngine';
+import { playToneEffect, speakMathClips } from '../../engine/audioEngine';
 import { DotArray } from './DotArray';
 import { MathShell } from './MathShell';
 
@@ -45,7 +46,8 @@ export const MathGridView: React.FC<MathGridViewProps> = ({ progress, soundEffec
   const pick = (a: number, b: number) => {
     playToneEffect('tap', soundEffectsEnabled);
     setSel({ a, b });
-    speakText(speakableAnswer({ a, b, product: a * b, key: '' }), { lang: 'pl-PL' });
+    const fact = { a, b, product: a * b, key: `${a}x${b}` };
+    speakMathClips([answerClipKey(fact)], speakableAnswer(fact));
   };
 
   return (
