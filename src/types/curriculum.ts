@@ -1,3 +1,4 @@
+import type { MultProgress } from '../engine/multiplication';
 export type SubjectId = 'english' | 'math' | 'science' | 'polish' | 'custom';
 
 export type VocabCategory =
@@ -179,7 +180,12 @@ export interface AppStateStorage {
   customModules: LessonModule[];
   soundEffectsEnabled: boolean;
   speechRate: 'normal' | 'slow';
+  /** Which branch of the app is open: English adventure or multiplication. */
+  branch: AppBranch;
+  multiplication: MultProgress;
 }
+
+export type AppBranch = 'english' | 'math';
 
 export type ChildScreen =
   | { type: 'map' }

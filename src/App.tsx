@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AppBranch,
   AppStateStorage,
   ChildScreen,
   LessonModule,
@@ -31,6 +32,7 @@ import { WordGardenView } from './components/views/WordGardenView';
 import { VoiceStudioView } from './components/views/VoiceStudioView';
 import { ComicStoryView } from './components/views/ComicStoryView';
 import { WarmupView } from './components/views/WarmupView';
+import { MathApp } from './components/math/MathApp';
 
 class AppErrorBoundary extends React.Component<
   { children: React.ReactNode; onReset: () => void },
@@ -304,6 +306,13 @@ export default function App() {
     }));
   };
 
+  const handleChangeBranch = (branch: AppBranch) => {
+    stopSpeaking();
+    setScreen({ type: 'map' });
+    setAppState((prev) => ({ ...prev, branch }));
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
+  };
+
   const handleAddCustomModule = (mod: LessonModule) => {
     setAppState((prev) => ({
       ...prev,
@@ -337,6 +346,22 @@ export default function App() {
   return (
     <AppErrorBoundary onReset={() => navigateTo({ type: 'map' })}>
     <div className="min-h-screen storybook-canvas text-[#3E2F2B]">
+      {appState.branch === 'math' ? (
+        <main>
+          <MathApp
+            progress={appState.multiplication}
+            onUpdate={(updater) =>
+              setAppState((prev) => ({ ...prev, multiplication: updater(prev.multiplication) }))
+            }
+            soundEffectsEnabled={appState.soundEffectsEnabled}
+            onToggleSound={() =>
+              setAppState((prev) => ({ ...prev, soundEffectsEnabled: !prev.soundEffectsEnabled }))
+            }
+            equippedAccessories={activeProgress.equippedAccessories}
+            onChangeBranch={handleChangeBranch}
+          />
+        </main>
+      ) : (
       <main>
         {screen.type === 'map' && (
           <StorybookHomeView
@@ -353,6 +378,7 @@ export default function App() {
             onOpenScreen={navigateTo}
             onClaimTreasure={handleClaimTreasure}
             onSelectModule={handleSelectModule}
+            onChangeBranch={handleChangeBranch}
           />
         )}
 
@@ -600,6 +626,7 @@ export default function App() {
           />
         )}
       </main>
+      )}
     </div>
     </AppErrorBoundary>
   );

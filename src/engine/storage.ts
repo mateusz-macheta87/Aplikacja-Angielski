@@ -1,6 +1,7 @@
 import { BUILT_IN_MODULES } from '../data/demoModules';
 import { AppStateStorage, LessonModule, ModuleProgress } from '../types/curriculum';
 import { validateLessonModuleJson } from './gameEngine';
+import { createEmptyMultProgress, normalizeMultProgress } from './multiplication';
 
 const STORAGE_KEY = 'lingoplay_storybook_state_v2';
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -118,6 +119,8 @@ export function getDefaultAppState(): AppStateStorage {
     customModules: [],
     soundEffectsEnabled: true,
     speechRate: 'normal',
+    branch: 'english',
+    multiplication: createEmptyMultProgress(),
   };
 }
 
@@ -165,6 +168,8 @@ export function loadAppState(): AppStateStorage {
       customModules: safeCustomModules,
       soundEffectsEnabled: parsed.soundEffectsEnabled ?? true,
       speechRate: parsed.speechRate === 'slow' ? 'slow' : 'normal',
+      branch: parsed.branch === 'math' ? 'math' : 'english',
+      multiplication: normalizeMultProgress(parsed.multiplication),
     };
   } catch {
     return getDefaultAppState();

@@ -1,0 +1,158 @@
+import React, { useCallback, useState } from 'react';
+import {
+  ALL_FACTS,
+  MULT_STOPS,
+  MultProgress,
+  MultStop,
+  applyAnswer,
+  getLightningPool,
+  getStopFacts,
+  getTrickyFacts,
+} from '../../engine/multiplication';
+import { formatLocalDateKey } from '../../engine/gameEngine';
+import { stopSpeaking } from '../../engine/audioEngine';
+import type { AppBranch } from '../../types/curriculum';
+import { MathHomeView } from './MathHomeView';
+import { MathPracticeView, PracticeMode } from './MathPracticeView';
+import { MathLightningView } from './MathLightningView';
+import { MathGridView } from './MathGridView';
+
+type MathScreen =
+  | { type: 'home' }
+  | { type: 'practice'; mode: PracticeMode; title: string; stopId?: string; source: 'stop' | 'riddles' | 'tricky' }
+  | { type: 'lightning' }
+  | { type: 'grid' };
+
+interface MathAppProps {
+  progress: MultProgress;
+  onUpdate: (updater: (prev: MultProgress) => MultProgress) => void;
+  soundEffectsEnabled: boolean;
+  onToggleSound: () => void;
+  equippedAccessories: string[];
+  onChangeBranch: (b: AppBranch) => void;
+}
+
+export const MathApp: React.FC<MathAppProps> = ({
+  progress,
+  onUpdate,
+  soundEffectsEnabled,
+  onToggleSound,
+  equippedAccessories,
+  onChangeBranch,
+}) => {
+  const [screen, setScreen] = useState<MathScreen>({ type: 'home' });
+  // bump to remount a game for "Jeszcze raz"
+  const [round, setRound] = useState(0);
+
+  const go = (next: MathScreen) => {
+    stopSpeaking();
+    setRound((r) => r + 1);
+    setScreen(next);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const goHome = () => go({ type: 'home' });
+
+  const recordAnswer = useCallback(
+    (key: string, correct: boolean, helped = false) => {
+      onUpdate((prev) => ({
+        ...prev,
+        facts: { ...prev.facts, [key]: applyAnswer(prev.facts[key], correct, helped) },
+      }));
+    },
+    [onUpdate]
+  );
+
+  const recordSession = useCallback(
+    (stars: number, stopId?: string, lightningScore?: number) => {
+      const today = formatLocalDateKey(new Date());
+      onUpdate((prev) => ({
+        ...prev,
+        stars: prev.stars + stars,
+        sessions: prev.sessions + 1,
+        stopStars: stopId
+          ? { ...prev.stopStars, [stopId]: Math.max(prev.stopStars[stopId] || 0, stars) }
+          : prev.stopStars,
+        bestLightning: Math.max(prev.bestLightning, lightningScore ?? 0),
+        completedDates: prev.completedDates.includes(today)
+          ? prev.completedDates
+          : [...prev.completedDates, today].slice(-400),
+      }));
+    },
+    [onUpdate]
+  );
+
+  const openStop = (stop: MultStop) =>
+    go({
+      type: 'practice',
+      mode: stop.kind === 'test' ? 'test' : 'practice',
+      title: stop.kind === 'table' ? `Tabliczka ${stop.title.toLowerCase()}` : stop.title,
+      stopId: stop.id,
+      source: 'stop',
+    });
+
+  if (screen.type === 'practice') {
+    const stop = MULT_STOPS.find((s) => s.id === screen.stopId);
+    const tricky = getTrickyFacts(progress);
+    const pool =
+      screen.source === 'stop' && stop
+        ? getStopFacts(stop)
+        : screen.source === 'tricky' && tricky.length > 0
+          ? tricky
+          : screen.source === 'riddles'
+            ? getLightningPool(progress)
+            : ALL_FACTS;
+    const count = stop?.kind === 'test' ? 20 : stop?.kind === 'mixed' ? 12 : 10;
+    return (
+      <MathPracticeView
+        key={round}
+        title={screen.title}
+        mode={screen.mode}
+        pool={pool}
+        count={count}
+        progress={progress}
+        soundEffectsEnabled={soundEffectsEnabled}
+        equippedAccessories={equippedAccessories}
+        onAnswer={recordAnswer}
+        onFinish={(stars) => recordSession(stars, screen.stopId)}
+        onPlayAgain={() => go({ ...screen })}
+        onBack={goHome}
+      />
+    );
+  }
+
+  if (screen.type === 'lightning') {
+    return (
+      <MathLightningView
+        key={round}
+        pool={getLightningPool(progress)}
+        progress={progress}
+        soundEffectsEnabled={soundEffectsEnabled}
+        equippedAccessories={equippedAccessories}
+        onAnswer={(key, ok) => recordAnswer(key, ok)}
+        onFinish={(score, stars) => recordSession(stars, undefined, score)}
+        onBack={goHome}
+      />
+    );
+  }
+
+  if (screen.type === 'grid') {
+    return <MathGridView progress={progress} soundEffectsEnabled={soundEffectsEnabled} onBack={goHome} />;
+  }
+
+  return (
+    <MathHomeView
+      progress={progress}
+      soundEffectsEnabled={soundEffectsEnabled}
+      equippedAccessories={equippedAccessories}
+      onToggleSound={onToggleSound}
+      onChangeBranch={onChangeBranch}
+      onOpenStop={openStop}
+      onOpenLightning={() => go({ type: 'lightning' })}
+      onOpenRiddles={() => go({ type: 'practice', mode: 'riddle', title: 'Zagadki', source: 'riddles' })}
+      onOpenTricky={() =>
+        go({ type: 'practice', mode: 'practice', title: 'Trudne działania', source: 'tricky' })
+      }
+      onOpenGrid={() => go({ type: 'grid' })}
+    />
+  );
+};
