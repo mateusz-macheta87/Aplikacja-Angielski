@@ -33,6 +33,14 @@ export function getAvailableStars(progress: Pick<ModuleProgress, 'stars' | 'star
   return Math.max(0, (progress.stars || 0) - (progress.starsSpent || 0));
 }
 
+export function getSharedAvailableStars(
+  progress: Pick<ModuleProgress, 'stars' | 'starsSpent'>,
+  extraEarnedStars = 0
+): number {
+  const bonus = Number.isFinite(extraEarnedStars) ? Math.max(0, Math.floor(extraEarnedStars)) : 0;
+  return Math.max(0, (progress.stars || 0) + bonus - (progress.starsSpent || 0));
+}
+
 export function getTotalMapStars(progress: Pick<ModuleProgress, 'stopStars'>): number {
   return Object.values(progress.stopStars || {}).reduce((acc, n) => acc + (n || 0), 0);
 }

@@ -35,6 +35,12 @@ export const STORYBOOK_ART = {
   comicPanel2Coat: assetUrl('src/assets/images/comic_panel_2_coat_1795436046923.webp'),
   comicPanel3Shorts: assetUrl('src/assets/images/comic_panel_3_shorts_1795436047988.webp'),
   comicPanel4Party: assetUrl('src/assets/images/comic_panel_4_party_1795436047047.webp'),
+
+  // Multiplication Branch Watercolor Badges
+  mathRiddles: assetUrl('src/assets/images/icon_math_riddles_1797282434707.webp'),
+  mathTarget: assetUrl('src/assets/images/icon_math_target_1797282436933.webp'),
+  mathAbacus: assetUrl('src/assets/images/icon_math_abacus_1797282437444.webp'),
+  mathMixed: assetUrl('src/assets/images/icon_math_mixed_1797282437623.webp'),
 } as const;
 
 export interface ItemArtEntry {

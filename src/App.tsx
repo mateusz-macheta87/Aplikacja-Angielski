@@ -15,7 +15,7 @@ import {
   saveAppState,
 } from './engine/storage';
 import { createEmptyMultProgress } from './engine/multiplication';
-import { formatLocalDateKey, getAvailableStars } from './engine/gameEngine';
+import { formatLocalDateKey, getSharedAvailableStars } from './engine/gameEngine';
 import { preloadAudioSprite, stopSpeaking } from './engine/audioEngine';
 import { STICKERS_CATALOG, WARDROBE_ACCESSORIES } from './data/rewardsCatalog';
 import { StorybookHomeView } from './components/views/StorybookHomeView';
@@ -128,6 +128,11 @@ export default function App() {
       createEmptyProgress(activeModule.id)
     );
   }, [appState.progressByModule, activeModule.id]);
+
+  const sharedAvailableStars = useMemo(
+    () => getSharedAvailableStars(activeProgress, appState.multiplication.stars),
+    [activeProgress, appState.multiplication.stars]
+  );
 
   const navigateTo = (next: ChildScreen) => {
     stopSpeaking();
@@ -272,16 +277,26 @@ export default function App() {
     const item = WARDROBE_ACCESSORIES.find((a) => a.id === accessoryId);
     if (!item) return;
 
-    updateActiveProgress((curr) => {
-      if (curr.ownedAccessories.includes(accessoryId)) return curr;
-      if (getAvailableStars(curr) < price) return curr;
+    setAppState((prev) => {
+      const curr =
+        prev.progressByModule[activeModule.id] ||
+        createEmptyProgress(activeModule.id);
+      if (curr.ownedAccessories.includes(accessoryId)) return prev;
+      if (getSharedAvailableStars(curr, prev.multiplication.stars) < price) return prev;
 
       return {
-        ...curr,
-        starsSpent: curr.starsSpent + price,
-        ownedAccessories: addUnique(curr.ownedAccessories, [accessoryId]),
-        // Strictly max 1 active accessory so outfits never stack or overlap
-        equippedAccessories: [accessoryId],
+        ...prev,
+        progressByModule: {
+          ...prev.progressByModule,
+          [activeModule.id]: {
+            ...curr,
+            starsSpent: curr.starsSpent + price,
+            ownedAccessories: addUnique(curr.ownedAccessories, [accessoryId]),
+            // Strictly max 1 active accessory so outfits never stack or overlap
+            equippedAccessories: [accessoryId],
+            lastPlayedAt: new Date().toISOString(),
+          },
+        },
       };
     });
   };
@@ -347,10 +362,11 @@ export default function App() {
   return (
     <AppErrorBoundary onReset={() => navigateTo({ type: 'map' })}>
     <div className="min-h-screen storybook-canvas text-[#3E2F2B]">
-      {appState.branch === 'math' ? (
+      {appState.branch === 'math' && screen.type !== 'wardrobe' && screen.type !== 'parent' ? (
         <main>
           <MathApp
             progress={appState.multiplication}
+            availableStars={sharedAvailableStars}
             onUpdate={(updater) =>
               setAppState((prev) => ({ ...prev, multiplication: updater(prev.multiplication) }))
             }
@@ -360,6 +376,8 @@ export default function App() {
             }
             equippedAccessories={activeProgress.equippedAccessories}
             onChangeBranch={handleChangeBranch}
+            onOpenWardrobe={() => navigateTo({ type: 'wardrobe' })}
+            onOpenParent={() => navigateTo({ type: 'parent' })}
           />
         </main>
       ) : (
@@ -369,6 +387,7 @@ export default function App() {
             modules={allModules}
             activeModule={activeModule}
             progress={activeProgress}
+            availableStars={sharedAvailableStars}
             soundEffectsEnabled={appState.soundEffectsEnabled}
             onToggleSound={() =>
               setAppState((prev) => ({
@@ -533,6 +552,7 @@ export default function App() {
             mode={screen.type}
             module={activeModule}
             progress={activeProgress}
+            availableStars={sharedAvailableStars}
             soundEffectsEnabled={appState.soundEffectsEnabled}
             onBackToMap={() => navigateTo({ type: 'map' })}
             onBuyAccessory={handleBuyAccessory}

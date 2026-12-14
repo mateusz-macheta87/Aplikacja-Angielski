@@ -31,6 +31,7 @@ interface RewardsWardrobeViewProps {
   mode: 'stickers' | 'wardrobe';
   module: LessonModule;
   progress: ModuleProgress;
+  availableStars?: number;
   soundEffectsEnabled: boolean;
   onBackToMap: () => void;
   onBuyAccessory: (accessoryId: string, price: number) => void;
@@ -61,6 +62,7 @@ export const RewardsWardrobeView: React.FC<RewardsWardrobeViewProps> = ({
   mode,
   module,
   progress,
+  availableStars: sharedAvailableStars,
   soundEffectsEnabled,
   onBackToMap,
   onBuyAccessory,
@@ -86,7 +88,7 @@ export const RewardsWardrobeView: React.FC<RewardsWardrobeViewProps> = ({
   const [bouncingId, setBouncingId] = useState<string | null>(null);
   const dragMovedRef = useRef(false);
 
-  const availableStars = getAvailableStars(progress);
+  const availableStars = sharedAvailableStars ?? getAvailableStars(progress);
 
   const activeEquippedId = progress.equippedAccessories[0] || null;
   const activePreviewId = tryOnId || activeEquippedId;
