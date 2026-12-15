@@ -1,0 +1,404 @@
+[
+ {
+  "name": "b12",
+  "items": [
+   {
+    "key": "q:6x9",
+    "text": "Ile to 6 razy 9?"
+   },
+   {
+    "key": "a:6x9",
+    "text": "6 razy 9 to 54."
+   },
+   {
+    "key": "r:6x9",
+    "text": "6 razy ile to 54?"
+   },
+   {
+    "key": "q:6x10",
+    "text": "Ile to 6 razy 10?"
+   },
+   {
+    "key": "a:6x10",
+    "text": "6 razy 10 to 60."
+   },
+   {
+    "key": "r:6x10",
+    "text": "6 razy ile to 60?"
+   },
+   {
+    "key": "q:7x8",
+    "text": "Ile to 7 razy 8?"
+   },
+   {
+    "key": "a:7x8",
+    "text": "7 razy 8 to 56."
+   },
+   {
+    "key": "r:7x8",
+    "text": "7 razy ile to 56?"
+   },
+   {
+    "key": "q:7x9",
+    "text": "Ile to 7 razy 9?"
+   },
+   {
+    "key": "a:7x9",
+    "text": "7 razy 9 to 63."
+   },
+   {
+    "key": "r:7x9",
+    "text": "7 razy ile to 63?"
+   },
+   {
+    "key": "q:8x7",
+    "text": "Ile to 8 razy 7?"
+   },
+   {
+    "key": "a:8x7",
+    "text": "8 razy 7 to 56."
+   },
+   {
+    "key": "r:8x7",
+    "text": "8 razy ile to 56?"
+   },
+   {
+    "key": "q:8x8",
+    "text": "Ile to 8 razy 8?"
+   },
+   {
+    "key": "a:8x8",
+    "text": "8 razy 8 to 64."
+   },
+   {
+    "key": "r:8x8",
+    "text": "8 razy ile to 64?"
+   },
+   {
+    "key": "q:9x6",
+    "text": "Ile to 9 razy 6?"
+   },
+   {
+    "key": "a:9x6",
+    "text": "9 razy 6 to 54."
+   },
+   {
+    "key": "r:9x6",
+    "text": "9 razy ile to 54?"
+   },
+   {
+    "key": "q:9x7",
+    "text": "Ile to 9 razy 7?"
+   },
+   {
+    "key": "a:9x7",
+    "text": "9 razy 7 to 63."
+   },
+   {
+    "key": "r:9x7",
+    "text": "9 razy ile to 63?"
+   },
+   {
+    "key": "q:10x6",
+    "text": "Ile to 10 razy 6?"
+   },
+   {
+    "key": "a:10x6",
+    "text": "10 razy 6 to 60."
+   },
+   {
+    "key": "r:10x6",
+    "text": "10 razy ile to 60?"
+   },
+   {
+    "key": "ask:dots",
+    "text": "Ile jest koralików?"
+   },
+   {
+    "key": "ask:tf",
+    "text": "Czy to prawda?"
+   },
+   {
+    "key": "ask:seq",
+    "text": "Jaka liczba pasuje w puste miejsce?"
+   },
+   {
+    "key": "ask:add",
+    "text": "Które mnożenie pasuje do tego dodawania?"
+   }
+  ],
+  "prompt": "[warmly] Ile to 6 razy 9? … 6 razy 9 to 54. … 6 razy ile to 54? … Ile to 6 razy 10? … 6 razy 10 to 60. … 6 razy ile to 60? … Ile to 7 razy 8? … 7 razy 8 to 56. … 7 razy ile to 56? … Ile to 7 razy 9? … 7 razy 9 to 63. … 7 razy ile to 63? … Ile to 8 razy 7? … 8 razy 7 to 56. … 8 razy ile to 56? … Ile to 8 razy 8? … 8 razy 8 to 64. … 8 razy ile to 64? … Ile to 9 razy 6? … 9 razy 6 to 54. … 9 razy ile to 54? … Ile to 9 razy 7? … 9 razy 7 to 63. … 9 razy ile to 63? … Ile to 10 razy 6? … 10 razy 6 to 60. … 10 razy ile to 60? … Ile jest koralików? … Czy to prawda? … Jaka liczba pasuje w puste miejsce? … Które mnożenie pasuje do tego dodawania?"
+ },
+ {
+  "name": "b13",
+  "items": [
+   {
+    "key": "n:54",
+    "text": "pięćdziesiąt cztery"
+   },
+   {
+    "key": "n:56",
+    "text": "pięćdziesiąt sześć"
+   },
+   {
+    "key": "n:60",
+    "text": "sześćdziesiąt"
+   },
+   {
+    "key": "n:63",
+    "text": "sześćdziesiąt trzy"
+   },
+   {
+    "key": "n:64",
+    "text": "sześćdziesiąt cztery"
+   }
+  ],
+  "prompt": "[warmly] pięćdziesiąt cztery … pięćdziesiąt sześć … sześćdziesiąt … sześćdziesiąt trzy … sześćdziesiąt cztery"
+ },
+ {
+  "name": "b14",
+  "items": [
+   {
+    "key": "story:apples:c:2",
+    "text": "Iskierka ma dwa koszyki."
+   },
+   {
+    "key": "story:apples:c:3",
+    "text": "Iskierka ma trzy koszyki."
+   },
+   {
+    "key": "story:apples:c:4",
+    "text": "Iskierka ma cztery koszyki."
+   },
+   {
+    "key": "story:apples:c:5",
+    "text": "Iskierka ma pięć koszyków."
+   },
+   {
+    "key": "story:apples:c:6",
+    "text": "Iskierka ma sześć koszyków."
+   },
+   {
+    "key": "story:apples:c:7",
+    "text": "Iskierka ma siedem koszyków."
+   },
+   {
+    "key": "story:apples:c:8",
+    "text": "Iskierka ma osiem koszyków."
+   },
+   {
+    "key": "story:apples:c:9",
+    "text": "Iskierka ma dziewięć koszyków."
+   },
+   {
+    "key": "story:apples:c:10",
+    "text": "Iskierka ma dziesięć koszyków."
+   },
+   {
+    "key": "story:apples:i:2",
+    "text": "W każdym są dwa jabłka."
+   },
+   {
+    "key": "story:apples:i:3",
+    "text": "W każdym są trzy jabłka."
+   },
+   {
+    "key": "story:apples:i:4",
+    "text": "W każdym są cztery jabłka."
+   },
+   {
+    "key": "story:apples:i:5",
+    "text": "W każdym jest pięć jabłek."
+   },
+   {
+    "key": "story:apples:i:6",
+    "text": "W każdym jest sześć jabłek."
+   },
+   {
+    "key": "story:apples:i:7",
+    "text": "W każdym jest siedem jabłek."
+   },
+   {
+    "key": "story:apples:i:8",
+    "text": "W każdym jest osiem jabłek."
+   },
+   {
+    "key": "story:apples:i:9",
+    "text": "W każdym jest dziewięć jabłek."
+   },
+   {
+    "key": "story:apples:i:10",
+    "text": "W każdym jest dziesięć jabłek."
+   },
+   {
+    "key": "story:apples:q",
+    "text": "Ile jabłek jest razem?"
+   }
+  ],
+  "prompt": "[warmly] Iskierka ma dwa koszyki. … Iskierka ma trzy koszyki. … Iskierka ma cztery koszyki. … Iskierka ma pięć koszyków. … Iskierka ma sześć koszyków. … Iskierka ma siedem koszyków. … Iskierka ma osiem koszyków. … Iskierka ma dziewięć koszyków. … Iskierka ma dziesięć koszyków. … W każdym są dwa jabłka. … W każdym są trzy jabłka. … W każdym są cztery jabłka. … W każdym jest pięć jabłek. … W każdym jest sześć jabłek. … W każdym jest siedem jabłek. … W każdym jest osiem jabłek. … W każdym jest dziewięć jabłek. … W każdym jest dziesięć jabłek. … Ile jabłek jest razem?"
+ },
+ {
+  "name": "b15",
+  "items": [
+   {
+    "key": "story:cookies:c:2",
+    "text": "Na stole stoją dwa talerze."
+   },
+   {
+    "key": "story:cookies:c:3",
+    "text": "Na stole stoją trzy talerze."
+   },
+   {
+    "key": "story:cookies:c:4",
+    "text": "Na stole stoją cztery talerze."
+   },
+   {
+    "key": "story:cookies:c:5",
+    "text": "Na stole stoi pięć talerzy."
+   },
+   {
+    "key": "story:cookies:c:6",
+    "text": "Na stole stoi sześć talerzy."
+   },
+   {
+    "key": "story:cookies:c:7",
+    "text": "Na stole stoi siedem talerzy."
+   },
+   {
+    "key": "story:cookies:c:8",
+    "text": "Na stole stoi osiem talerzy."
+   },
+   {
+    "key": "story:cookies:c:9",
+    "text": "Na stole stoi dziewięć talerzy."
+   },
+   {
+    "key": "story:cookies:c:10",
+    "text": "Na stole stoi dziesięć talerzy."
+   },
+   {
+    "key": "story:cookies:i:2",
+    "text": "Na każdym leżą dwa ciastka."
+   },
+   {
+    "key": "story:cookies:i:3",
+    "text": "Na każdym leżą trzy ciastka."
+   },
+   {
+    "key": "story:cookies:i:4",
+    "text": "Na każdym leżą cztery ciastka."
+   },
+   {
+    "key": "story:cookies:i:5",
+    "text": "Na każdym leży pięć ciastek."
+   },
+   {
+    "key": "story:cookies:i:6",
+    "text": "Na każdym leży sześć ciastek."
+   },
+   {
+    "key": "story:cookies:i:7",
+    "text": "Na każdym leży siedem ciastek."
+   },
+   {
+    "key": "story:cookies:i:8",
+    "text": "Na każdym leży osiem ciastek."
+   },
+   {
+    "key": "story:cookies:i:9",
+    "text": "Na każdym leży dziewięć ciastek."
+   },
+   {
+    "key": "story:cookies:i:10",
+    "text": "Na każdym leży dziesięć ciastek."
+   },
+   {
+    "key": "story:cookies:q",
+    "text": "Ile jest wszystkich ciastek?"
+   }
+  ],
+  "prompt": "[warmly] Na stole stoją dwa talerze. … Na stole stoją trzy talerze. … Na stole stoją cztery talerze. … Na stole stoi pięć talerzy. … Na stole stoi sześć talerzy. … Na stole stoi siedem talerzy. … Na stole stoi osiem talerzy. … Na stole stoi dziewięć talerzy. … Na stole stoi dziesięć talerzy. … Na każdym leżą dwa ciastka. … Na każdym leżą trzy ciastka. … Na każdym leżą cztery ciastka. … Na każdym leży pięć ciastek. … Na każdym leży sześć ciastek. … Na każdym leży siedem ciastek. … Na każdym leży osiem ciastek. … Na każdym leży dziewięć ciastek. … Na każdym leży dziesięć ciastek. … Ile jest wszystkich ciastek?"
+ },
+ {
+  "name": "b16",
+  "items": [
+   {
+    "key": "story:carrots:c:2",
+    "text": "W ogródku są dwie grządki."
+   },
+   {
+    "key": "story:carrots:c:3",
+    "text": "W ogródku są trzy grządki."
+   },
+   {
+    "key": "story:carrots:c:4",
+    "text": "W ogródku są cztery grządki."
+   },
+   {
+    "key": "story:carrots:c:5",
+    "text": "W ogródku jest pięć grządek."
+   },
+   {
+    "key": "story:carrots:c:6",
+    "text": "W ogródku jest sześć grządek."
+   },
+   {
+    "key": "story:carrots:c:7",
+    "text": "W ogródku jest siedem grządek."
+   },
+   {
+    "key": "story:carrots:c:8",
+    "text": "W ogródku jest osiem grządek."
+   },
+   {
+    "key": "story:carrots:c:9",
+    "text": "W ogródku jest dziewięć grządek."
+   },
+   {
+    "key": "story:carrots:c:10",
+    "text": "W ogródku jest dziesięć grządek."
+   },
+   {
+    "key": "story:carrots:i:2",
+    "text": "Na każdej rosną dwie marchewki."
+   },
+   {
+    "key": "story:carrots:i:3",
+    "text": "Na każdej rosną trzy marchewki."
+   },
+   {
+    "key": "story:carrots:i:4",
+    "text": "Na każdej rosną cztery marchewki."
+   },
+   {
+    "key": "story:carrots:i:5",
+    "text": "Na każdej rośnie pięć marchewek."
+   },
+   {
+    "key": "story:carrots:i:6",
+    "text": "Na każdej rośnie sześć marchewek."
+   },
+   {
+    "key": "story:carrots:i:7",
+    "text": "Na każdej rośnie siedem marchewek."
+   },
+   {
+    "key": "story:carrots:i:8",
+    "text": "Na każdej rośnie osiem marchewek."
+   },
+   {
+    "key": "story:carrots:i:9",
+    "text": "Na każdej rośnie dziewięć marchewek."
+   },
+   {
+    "key": "story:carrots:i:10",
+    "text": "Na każdej rośnie dziesięć marchewek."
+   },
+   {
+    "key": "story:carrots:q",
+    "text": "Ile marchewek rośnie w ogródku?"
+   }
+  ],
+  "prompt": "[warmly] W ogródku są dwie grządki. … W ogródku są trzy grządki. … W ogródku są cztery grządki. … W ogródku jest pięć grządek. … W ogródku jest sześć grządek. … W ogródku jest siedem grządek. … W ogródku jest osiem grządek. … W ogródku jest dziewięć grządek. … W ogródku jest dziesięć grządek. … Na każdej rosną dwie marchewki. … Na każdej rosną trzy marchewki. … Na każdej rosną cztery marchewki. … Na każdej rośnie pięć marchewek. … Na każdej rośnie sześć marchewek. … Na każdej rośnie siedem marchewek. … Na każdej rośnie osiem marchewek. … Na każdej rośnie dziewięć marchewek. … Na każdej rośnie dziesięć marchewek. … Ile marchewek rośnie w ogródku?"
+ }
+]

@@ -28,3 +28,13 @@ z kropką model czytał jako liczebniki porządkowe („pierwszy”). Punkty ci�
 (`extra_cuts.json`) wyznaczono w ciszy między słowami,
 a poprawność potwierdzono transkrypcją (ElevenLabs Scribe). Źródła: `b11.mp3`
 (liczby) i `b10.mp3` (końcówka „Kliknij Graj dalej!”).
+
+## Do 65, nowe typy zadań i historyjki
+
+`batches65.ts` buduje `batches65.json`. Są tam:
+- brakujące działania z iloczynem 51–65 (q/a/r),
+- polecenia nowych typów zadań (`ask:*`),
+- liczby 54–64 do liczenia koralików,
+- zdania historyjek z `src/data/mathStories.ts`: po jednym zdaniu na każdą liczbę 2–10 i pytanie.
+
+Nagrania b12–b16 tnie `build.py` po ciszy między zdaniami. Liczba cięć musi zgadzać się z liczbą zdań, inaczej skrypt przerywa pracę.

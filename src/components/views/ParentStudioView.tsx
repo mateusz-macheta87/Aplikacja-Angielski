@@ -410,7 +410,7 @@ export const ParentStudioView: React.FC<ParentStudioViewProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <h2 className="text-base font-bold text-slate-800">
-                  Mnożenie (tabliczka do 50)
+                  Mnożenie (tabliczka do 65)
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Osobny postęp dla działu matematycznego — fakty, poziomy i Błyskawica.

@@ -1,7 +1,8 @@
-// Multiplication branch engine: facts a × b with factors 1–10 and product ≤ 50.
+// Multiplication branch engine: facts a × b with factors 1–10 and product ≤ 65.
 // Pure functions only (randomness is injected) so everything here is testable.
+import { STORY_IDS, StoryId, canTellStory, storyClipKeys, storySentences } from '../data/mathStories';
 
-export const MAX_PRODUCT = 50;
+export const MAX_PRODUCT = 65;
 export const MAX_FACTOR = 10;
 export const MAX_BOX = 5;
 export const MASTERED_BOX = 3;
@@ -40,12 +41,37 @@ export interface MultStop {
   description: string;
 }
 
+/**
+ * - product:   a × b = ?            (keypad)
+ * - missing:   a × ? = product      (factor tiles)
+ * - dots:      count a rows of b beads (number tiles)
+ * - truefalse: a × b = shown — true or false? (answer 1 / 0)
+ * - sequence:  counting by b with one gap, the gap is a × b (keypad)
+ * - addition:  b + b + … (a times) — pick the matching multiplication
+ *              (choices are encoded facts, see encodeFactChoice)
+ * - story:     a containers with b items each (keypad)
+ */
+export type MultQuestionType =
+  | 'product'
+  | 'missing'
+  | 'dots'
+  | 'truefalse'
+  | 'sequence'
+  | 'addition'
+  | 'story';
+
 export interface MultQuestion {
   fact: MultFact;
-  /** 'product': a × b = ? ; 'missing': a × ? = product */
-  type: 'product' | 'missing';
+  type: MultQuestionType;
   answer: number;
   choices?: number[];
+  /** truefalse: the result shown on screen */
+  shown?: number;
+  /** sequence: the visible terms; the term at gapIndex is hidden */
+  terms?: number[];
+  gapIndex?: number;
+  /** story: which word-problem template */
+  story?: StoryId;
 }
 
 export type Rng = () => number;
@@ -322,24 +348,150 @@ export function buildFactorChoices(fact: MultFact, rng: Rng, count = 4): number[
   return shuffle([b, ...wrong], rng).sort((x, y) => x - y);
 }
 
+/** Addition tiles carry a whole fact: a × b → a * 100 + b. */
+export function encodeFactChoice(a: number, b: number): number {
+  return a * 100 + b;
+}
+
+export function decodeFactChoice(value: number): { a: number; b: number } {
+  return { a: Math.floor(value / 100), b: value % 100 };
+}
+
+/** Can this fact be asked as the given question type? */
+export function canAskAs(fact: MultFact, type: MultQuestionType): boolean {
+  switch (type) {
+    case 'sequence':
+      return fact.b >= 2;
+    case 'addition':
+      return fact.a >= 2 && fact.a <= 7 && fact.b >= 2;
+    case 'story':
+      return canTellStory(fact.a, fact.b);
+    default:
+      return true;
+  }
+}
+
+/** Multiplications that look like b + b + … but do not equal it. */
+export function buildAdditionChoices(fact: MultFact, rng: Rng, count = 4): number[] {
+  const { a, b, product } = fact;
+  const candidates: [number, number][] = [
+    [a + 1, b],
+    [a - 1, b],
+    [a + 2, b],
+    [a - 2, b],
+    [a, b + 1],
+    [a, b - 1],
+  ];
+  const wrong: number[] = [];
+  for (const [x, y] of shuffle(candidates, rng)) {
+    if (wrong.length >= count - 1) break;
+    if (!isValidFact(x, y) || x * y === product) continue;
+    const code = encodeFactChoice(x, y);
+    if (!wrong.includes(code)) wrong.push(code);
+  }
+  return shuffle([encodeFactChoice(a, b), ...wrong], rng);
+}
+
+/** Counting by b with a × b somewhere in a window of four terms. */
+export function buildSequence(fact: MultFact, rng: Rng): { terms: number[]; gapIndex: number } {
+  const step = fact.b;
+  const maxK = Math.min(MAX_FACTOR, Math.floor(MAX_PRODUCT / step));
+  const lowest = Math.max(1, fact.a - 3);
+  const highest = Math.min(fact.a, maxK - 3);
+  // a ≤ maxK for every valid fact, so lowest ≤ highest
+  const start = lowest + Math.floor(rng() * (highest - lowest + 1));
+  const terms = Array.from({ length: 4 }, (_, i) => (start + i) * step);
+  return { terms, gapIndex: fact.a - start };
+}
+
+/** Fill in the details of one question of the given type. */
+export function makeQuestion(fact: MultFact, type: MultQuestionType, rng: Rng): MultQuestion {
+  const t: MultQuestionType = canAskAs(fact, type) ? type : 'product';
+  switch (t) {
+    case 'missing':
+      return { fact, type: t, answer: fact.b, choices: buildFactorChoices(fact, rng) };
+    case 'dots':
+      return {
+        fact,
+        type: t,
+        answer: fact.product,
+        choices: buildProductChoices(fact, rng).sort((x, y) => x - y),
+      };
+    case 'truefalse': {
+      const honest = rng() < 0.5;
+      const wrong = buildProductChoices(fact, rng).filter((n) => n !== fact.product);
+      const shown = honest || wrong.length === 0 ? fact.product : wrong[0];
+      return { fact, type: t, answer: shown === fact.product ? 1 : 0, choices: [1, 0], shown };
+    }
+    case 'sequence': {
+      const { terms, gapIndex } = buildSequence(fact, rng);
+      return { fact, type: t, answer: fact.product, terms, gapIndex };
+    }
+    case 'addition':
+      return {
+        fact,
+        type: t,
+        answer: encodeFactChoice(fact.a, fact.b),
+        choices: buildAdditionChoices(fact, rng),
+      };
+    case 'story':
+      return {
+        fact,
+        type: t,
+        answer: fact.product,
+        story: STORY_IDS[Math.floor(rng() * STORY_IDS.length)],
+      };
+    default:
+      return { fact, type: 'product', answer: fact.product };
+  }
+}
+
+/** Which kinds of questions are sprinkled into a round. */
+export type QuestionMix = 'product' | 'missing' | 'varied' | 'test';
+
+// most picky first, so each finds a fact it can use
+const VARIED_TYPES: MultQuestionType[] = ['addition', 'story', 'sequence', 'dots', 'truefalse'];
+const TEST_TYPES: MultQuestionType[] = ['truefalse', 'sequence', 'story', 'truefalse', 'story', 'sequence'];
+
+/**
+ * Pick facts, then give some of them a different question type. In a varied
+ * round every new type shows up once (and the first question stays a plain
+ * a × b = ?), so no two rounds feel the same.
+ */
 export function buildQuestions(
   pool: MultFact[],
   progress: MultProgress,
   count: number,
   rng: Rng,
-  options: { type?: 'product' | 'missing'; withChoices?: boolean } = {}
+  options: { mix?: QuestionMix; withChoices?: boolean } = {}
 ): MultQuestion[] {
-  const type = options.type ?? 'product';
-  return pickFacts(pool, progress, count, rng).map((fact) => {
-    if (type === 'missing') {
-      return { fact, type, answer: fact.b, choices: buildFactorChoices(fact, rng) };
+  const mix = options.mix ?? 'product';
+  const facts = pickFacts(pool, progress, count, rng);
+  if (mix === 'missing') return facts.map((f) => makeQuestion(f, 'missing', rng));
+
+  const types: MultQuestionType[] = facts.map(() => 'product');
+  if (mix === 'varied' || mix === 'test') {
+    const wanted = mix === 'varied' ? VARIED_TYPES : TEST_TYPES;
+    // varied: about half the round; test: six of twenty
+    const limit = mix === 'varied' ? Math.max(1, Math.round(facts.length / 2)) : wanted.length;
+    const free = shuffle(
+      facts.map((_, i) => i).filter((i) => i > 0),
+      rng
+    );
+    let placed = 0;
+    for (let w = 0; placed < limit && w < wanted.length * 2; w += 1) {
+      const type = wanted[w % wanted.length];
+      const slot = free.findIndex((i) => canAskAs(facts[i], type));
+      if (slot === -1) continue;
+      types[free[slot]] = type;
+      free.splice(slot, 1);
+      placed += 1;
     }
-    return {
-      fact,
-      type,
-      answer: fact.product,
-      choices: options.withChoices ? buildProductChoices(fact, rng) : undefined,
-    };
+  }
+  return facts.map((fact, i) => {
+    const q = makeQuestion(fact, types[i], rng);
+    if (q.type === 'product' && options.withChoices) q.choices = buildProductChoices(fact, rng);
+    return q;
   });
 }
 
@@ -407,11 +559,53 @@ export function skipCountSequence(fact: MultFact): number[] {
 }
 
 export function speakableQuestion(q: MultQuestion): string {
-  if (q.type === 'missing') return `${q.fact.a} razy ile to ${q.fact.product}?`;
-  return `Ile to ${q.fact.a} razy ${q.fact.b}?`;
+  switch (q.type) {
+    case 'missing':
+      return `${q.fact.a} razy ile to ${q.fact.product}?`;
+    case 'dots':
+      return 'Ile jest koralików?';
+    case 'truefalse':
+      return 'Czy to prawda?';
+    case 'sequence':
+      return 'Jaka liczba pasuje w puste miejsce?';
+    case 'addition':
+      return 'Które mnożenie pasuje do tego dodawania?';
+    case 'story':
+      return q.story ? storySentences(q.story, q.fact.a, q.fact.b).join(' ') : '';
+    default:
+      return `Ile to ${q.fact.a} razy ${q.fact.b}?`;
+  }
 }
 
-/** Key of the recorded clip that reads this question (see data/mathPlAudioSprite). */
+/** Instruction clips for the newer question types. */
+export const ASK_CLIPS: Record<string, string> = {
+  'ask:dots': 'Ile jest koralików?',
+  'ask:tf': 'Czy to prawda?',
+  'ask:seq': 'Jaka liczba pasuje w puste miejsce?',
+  'ask:add': 'Które mnożenie pasuje do tego dodawania?',
+};
+
+/** Keys of the recorded clips that read this question (see data/mathPlAudioSprite). */
+export function questionClipKeys(q: MultQuestion): string[] {
+  switch (q.type) {
+    case 'missing':
+      return [`r:${q.fact.key}`];
+    case 'dots':
+      return ['ask:dots'];
+    case 'truefalse':
+      return ['ask:tf'];
+    case 'sequence':
+      return ['ask:seq'];
+    case 'addition':
+      return ['ask:add'];
+    case 'story':
+      return q.story ? storyClipKeys(q.story, q.fact.a, q.fact.b) : [];
+    default:
+      return [`q:${q.fact.key}`];
+  }
+}
+
+/** Key of the clip that reads a plain a × b or a × ? question. */
 export function questionClipKey(q: MultQuestion): string {
   return `${q.type === 'missing' ? 'r' : 'q'}:${q.fact.key}`;
 }

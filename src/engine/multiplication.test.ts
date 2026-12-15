@@ -19,9 +19,14 @@ import {
   repeatedAdditionPrompt,
   repeatedAdditionText,
   dotRowsText,
+  ASK_CLIPS,
+  canAskAs,
+  decodeFactChoice,
+  makeQuestion,
   starsForPractice,
   starsForTest,
 } from './multiplication';
+import { STORY_IDS, storySentences } from '../data/mathStories';
 
 function seeded(seed: number) {
   let s = seed >>> 0;
@@ -31,11 +36,14 @@ function seeded(seed: number) {
   };
 }
 
-test('facts cover factors 1–10 with product at most 50', () => {
-  assert.ok(ALL_FACTS.every((f) => f.product <= 50 && f.a >= 1 && f.b >= 1 && f.a <= 10 && f.b <= 10));
+test('facts cover factors 1–10 with product at most 65', () => {
+  assert.ok(ALL_FACTS.every((f) => f.product <= 65 && f.a >= 1 && f.b >= 1 && f.a <= 10 && f.b <= 10));
+  assert.equal(ALL_FACTS.length, 90);
   assert.ok(ALL_FACTS.some((f) => f.key === '5x10'));
-  assert.ok(ALL_FACTS.some((f) => f.key === '7x7'));
-  assert.ok(!ALL_FACTS.some((f) => f.key === '6x9'));
+  assert.ok(ALL_FACTS.some((f) => f.key === '8x8'));
+  assert.ok(ALL_FACTS.some((f) => f.key === '9x7'));
+  assert.ok(!ALL_FACTS.some((f) => f.key === '7x10'));
+  assert.ok(!ALL_FACTS.some((f) => f.key === '9x9'));
   assert.equal(new Set(ALL_FACTS.map((f) => f.key)).size, ALL_FACTS.length);
 });
 
@@ -43,7 +51,8 @@ test('table facts include both orders and stay in range', () => {
   const seven = getTableFacts(7);
   assert.ok(seven.some((f) => f.key === '7x3') && seven.some((f) => f.key === '3x7'));
   assert.ok(seven.every((f) => f.a === 7 || f.b === 7));
-  assert.ok(!seven.some((f) => f.key === '7x8'));
+  assert.ok(seven.some((f) => f.key === '7x9'));
+  assert.ok(!seven.some((f) => f.key === '7x10'));
 });
 
 test('every table stop has facts', () => {
@@ -105,7 +114,7 @@ test('Leitner boxes: correct promotes, wrong demotes, help holds', () => {
 
 test('questions: missing-factor answer is the second factor', () => {
   const qs = buildQuestions(getTableFacts(5), createEmptyMultProgress(), 10, seeded(5), {
-    type: 'missing',
+    mix: 'missing',
   });
   assert.equal(qs.length, 10);
   for (const q of qs) {
@@ -174,6 +183,14 @@ test('every fact, riddle and greeting has a recorded Polish clip', async () => {
       assert.ok(MATH_PL_SPRITE[`n:${rows * fact.b}`], `n:${rows * fact.b}`);
     }
   }
+  for (const k of Object.keys(ASK_CLIPS)) assert.ok(MATH_PL_SPRITE[k], k);
+  for (const id of STORY_IDS) {
+    assert.ok(MATH_PL_SPRITE[`story:${id}:q`], id);
+    for (let n = 2; n <= 10; n++) {
+      assert.ok(MATH_PL_SPRITE[`story:${id}:c:${n}`], `${id} c ${n}`);
+      assert.ok(MATH_PL_SPRITE[`story:${id}:i:${n}`], `${id} i ${n}`);
+    }
+  }
   for (const k of ['greet:go', 'greet:done', 'celebrate:3', 'celebrate:ok', 'celebrate:try', 'lightning:record', 'lightning:fast', 'riddle:almost']) {
     assert.ok(MATH_PL_SPRITE[k], k);
   }
@@ -182,4 +199,91 @@ test('every fact, riddle and greeting has a recorded Polish clip', async () => {
     assert.ok(start >= prevEnd && end - start > 0.4 && end - start < 5, k);
     prevEnd = end;
   }
+});
+
+test('varied rounds mix every new question type, first question stays plain', () => {
+  let complete = 0;
+  for (let seed = 1; seed <= 200; seed += 1) {
+    const qs = buildQuestions(ALL_FACTS, createEmptyMultProgress(), 10, seeded(seed), { mix: 'varied' });
+    assert.equal(qs.length, 10);
+    assert.equal(qs[0].type, 'product');
+    const types = new Set(qs.map((q) => q.type));
+    // a type may be skipped only when no picked fact suits it (rare)
+    assert.ok(types.size >= 5, `seed ${seed}: ${[...types]}`);
+    if (types.size === 6) complete += 1;
+  }
+  assert.ok(complete >= 190, `complete=${complete}`);
+});
+
+test('table rounds still get variety (×2 and ×10 facts)', () => {
+  for (const n of [2, 10, 9]) {
+    const qs = buildQuestions(getTableFacts(n), createEmptyMultProgress(), 10, seeded(n), { mix: 'varied' });
+    assert.ok(new Set(qs.map((q) => q.type)).size >= 4, `table ${n}`);
+  }
+});
+
+test('every question type is answerable and consistent', () => {
+  const rng = seeded(11);
+  for (const fact of ALL_FACTS) {
+    for (const type of ['product', 'missing', 'dots', 'truefalse', 'sequence', 'addition', 'story'] as const) {
+      const q = makeQuestion(fact, type, rng);
+      if (!canAskAs(fact, type)) {
+        assert.equal(q.type, 'product');
+        continue;
+      }
+      switch (q.type) {
+        case 'dots':
+        case 'missing':
+          assert.ok(q.choices!.includes(q.answer));
+          assert.equal(q.choices!.length, 4);
+          break;
+        case 'truefalse':
+          assert.equal(q.answer, q.shown === fact.product ? 1 : 0);
+          break;
+        case 'sequence': {
+          const terms = q.terms!;
+          assert.equal(terms.length, 4);
+          assert.equal(terms[q.gapIndex!], fact.product);
+          assert.ok(terms.every((t, i) => t === terms[0] + i * fact.b && t <= 65 && t > 0));
+          break;
+        }
+        case 'addition': {
+          assert.ok(q.choices!.includes(q.answer));
+          assert.equal(q.choices!.length, 4, fact.key);
+          // no other tile may also equal the sum
+          for (const c of q.choices!) {
+            const { a, b } = decodeFactChoice(c);
+            if (c !== q.answer) assert.notEqual(a * b, fact.product);
+          }
+          break;
+        }
+        case 'story':
+          assert.ok(q.story);
+          assert.equal(q.answer, fact.product);
+          break;
+        default:
+          break;
+      }
+    }
+  }
+});
+
+test('Polish word problems agree in number and gender', () => {
+  assert.deepEqual(storySentences('apples', 3, 4), [
+    'Iskierka ma trzy koszyki.',
+    'W każdym są cztery jabłka.',
+    'Ile jabłek jest razem?',
+  ]);
+  assert.deepEqual(storySentences('apples', 5, 7).slice(0, 2), [
+    'Iskierka ma pięć koszyków.',
+    'W każdym jest siedem jabłek.',
+  ]);
+  assert.deepEqual(storySentences('carrots', 2, 2).slice(0, 2), [
+    'W ogródku są dwie grządki.',
+    'Na każdej rosną dwie marchewki.',
+  ]);
+  assert.deepEqual(storySentences('cookies', 6, 3).slice(0, 2), [
+    'Na stole stoi sześć talerzy.',
+    'Na każdym leżą trzy ciastka.',
+  ]);
 });

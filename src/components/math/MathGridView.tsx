@@ -54,7 +54,7 @@ export const MathGridView: React.FC<MathGridViewProps> = ({ progress, soundEffec
     <MathShell title="Tabliczka mnożenia" onBack={onBack}>
       <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-5 items-start">
         <section className="storybook-card rounded-[30px] p-2 sm:p-4 overflow-x-auto">
-          <table className="border-separate border-spacing-0.5 sm:border-spacing-1 mx-auto" aria-label="Tabliczka mnożenia do 50">
+          <table className="border-separate border-spacing-0.5 sm:border-spacing-1 mx-auto" aria-label="Tabliczka mnożenia do 65">
             <thead>
               <tr>
                 <th className="w-7 h-7 sm:w-12 sm:h-12 font-display text-sm sm:text-lg text-[#F2A430]">×</th>

@@ -17,6 +17,12 @@ for i,(k,(a,e)) in enumerate(zip(B[9]['keys'],W)):
 X=json.load(open('extra_cuts.json'))
 for k,(a,e) in X['numbers']: items.append((k,'b11.mp3',a,e))
 items.append(('greet:go','b10.mp3',*X['greet:go']))
+# Products up to 65, question-type instructions, numbers 54–64 and the word
+# problems (batches65.json, cut at silences between sentences).
+for b in json.load(open('batches65.json')):
+    segs,_=split.segments(f"{b['name']}.mp3", len(b['items']))
+    assert segs, b['name']
+    for it,(a,e) in zip(b['items'],segs): items.append((it['key'],f"{b['name']}.mp3",a,e))
 GAP=0.12
 sr=44100
 files=[]
@@ -33,6 +39,6 @@ sprite={}; t=0.0
 for (k,_,_,_),p in zip(items,files):
     d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',p],capture_output=True,text=True).stdout)
     sprite[k]=[round(t,3), round(t+d-GAP,3)]; t+=d
-subprocess.run(['ffmpeg','-y','-loglevel','error','-i','all.wav','-af','loudnorm=I=-16:TP=-1.5:LRA=11','-ar','44100','-ac','1','-b:a','64k','math_pl.mp3'],check=True)
+subprocess.run(['ffmpeg','-y','-loglevel','error','-i','all.wav','-af','loudnorm=I=-16:TP=-1.5:LRA=11','-ar','44100','-ac','1','-b:a','48k','math_pl.mp3'],check=True)
 json.dump(sprite,open('sprite.json','w'))
 print(len(sprite),'clips, total',round(t,1),'s', os.path.getsize('math_pl.mp3')//1024,'KB')
