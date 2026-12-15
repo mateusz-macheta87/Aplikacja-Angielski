@@ -236,7 +236,7 @@ export const MathHomeView: React.FC<MathHomeViewProps> = ({
               Mnożenie z Iskierką
             </h1>
             <p className="text-sm font-semibold text-[#755F51]">
-              Matematyka · klasa 2 · tabliczka mnożenia do 50
+              Matematyka · klasa 2 · tabliczka mnożenia do 65
             </p>
           </div>
         </div>
