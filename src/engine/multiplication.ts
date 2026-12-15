@@ -28,6 +28,7 @@ export interface MultProgress {
   facts: Record<string, MultFactStat>;
   stopStars: Record<string, number>;
   stars: number;
+  starsSpent: number;
   completedDates: string[];
   bestLightning: number;
   sessions: number;
@@ -176,6 +177,7 @@ export function createEmptyMultProgress(): MultProgress {
     facts: {},
     stopStars: {},
     stars: 0,
+    starsSpent: 0,
     completedDates: [],
     bestLightning: 0,
     sessions: 0,
@@ -214,6 +216,7 @@ export function normalizeMultProgress(raw: unknown): MultProgress {
     }
   }
   base.stars = clampInt(r.stars, 0, 100000);
+  base.starsSpent = clampInt(r.starsSpent, 0, 100000);
   base.bestLightning = clampInt(r.bestLightning, 0, 500);
   base.sessions = clampInt(r.sessions, 0, 100000);
   if (Array.isArray(r.completedDates)) {

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Camera,
   Check,
@@ -20,6 +20,7 @@ import {
   HouseStageUpgrade,
   getActiveHouseStageId,
   getClaimableHouseItems,
+  getHighestOwnedDayStageId,
   getHouseItemById,
   getHouseMilestoneProgress,
 } from '../../data/mathHouseCatalog';
@@ -34,7 +35,6 @@ import { MathShell } from './MathShell';
 interface MathHouseViewProps {
   progress: MultProgress;
   availableStars: number;
-  equippedAccessories: string[];
   soundEffectsEnabled: boolean;
   onBuyOrClaimItem: (itemId: string) => void;
   onTogglePlaceItem: (itemId: string) => void;
@@ -49,6 +49,7 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
   soundEffectsEnabled,
   onBuyOrClaimItem,
   onTogglePlaceItem,
+  onChangeTimeOfDay,
   onOpenWardrobe,
   onBack,
 }) => {
@@ -57,6 +58,15 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
   const [postcardUrl, setPostcardUrl] = useState<string | null>(null);
   const [postcardLoading, setPostcardLoading] = useState(false);
 
+  useEffect(() => {
+    if (!postcardUrl) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPostcardUrl(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [postcardUrl]);
+
   const ownedSet = useMemo(() => new Set(progress.houseOwned), [progress.houseOwned]);
   const claimableItems = useMemo(() => getClaimableHouseItems(progress), [progress]);
 
@@ -64,6 +74,8 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
   const ownedStageId = getActiveHouseStageId(progress);
   const displayedStageId = previewStageId ?? ownedStageId;
   const isPreviewing = previewStageId !== null;
+  const isLockedPreview =
+    isPreviewing && displayedStageId !== HOUSE_STARTER_STAGE_ID && !ownedSet.has(displayedStageId);
   const displayedMeta = getHouseItemById(displayedStageId);
   const displayedArt = HOUSE_STAGE_ART_MAP[displayedStageId] || {
     src: STORYBOOK_ART.houseStage0,
@@ -71,7 +83,6 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
   };
 
   const ownsEvening = ownedSet.has('house-stage-5');
-  const ownsFullDay = ownedSet.has('house-stage-4');
   const isEveningDisplayed = displayedStageId === 'house-stage-5';
 
   const activeReaction =
@@ -102,6 +113,7 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
     playToneEffect('tap', soundEffectsEnabled);
     setPreviewStageId(null);
     setCustomReaction(stage.reactionPl);
+    onChangeTimeOfDay(stage.isEveningScene ? 'evening' : 'day');
     if (ownedStageId !== stage.id) {
       onTogglePlaceItem(stage.id);
     }
@@ -114,6 +126,7 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
       if (ownsEvening) {
         setPreviewStageId(null);
         if (ownedStageId !== 'house-stage-5') onTogglePlaceItem('house-stage-5');
+        onChangeTimeOfDay('evening');
       } else {
         setPreviewStageId('house-stage-5');
       }
@@ -121,16 +134,18 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
     }
 
     // Switching to Day
+    onChangeTimeOfDay('day');
     if (previewStageId === 'house-stage-5') {
       setPreviewStageId(null);
       return;
     }
     if (ownedStageId === 'house-stage-5') {
-      if (ownsFullDay) {
+      const bestDay = getHighestOwnedDayStageId(progress);
+      if (bestDay !== HOUSE_STARTER_STAGE_ID) {
         setPreviewStageId(null);
-        onTogglePlaceItem('house-stage-4');
+        onTogglePlaceItem(bestDay);
       } else {
-        setPreviewStageId('house-stage-4');
+        setPreviewStageId(HOUSE_STARTER_STAGE_ID);
       }
     }
   };
@@ -148,6 +163,7 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
   };
 
   const handleTakePostcard = async () => {
+    if (isLockedPreview) return;
     setPostcardLoading(true);
     playToneEffect('success', soundEffectsEnabled);
     try {
@@ -196,7 +212,7 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
               />
             </button>
 
-            {/* Top-left Return button when previewing a locked upgrade */}
+            {/* Bottom-left Return button when previewing an upgrade (never overlaps Day/Evening pill) */}
             {isPreviewing && (
               <button
                 type="button"
@@ -205,7 +221,7 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
                   setPreviewStageId(null);
                   setCustomReaction(null);
                 }}
-                className="absolute top-3 left-3 z-20 min-h-[40px] px-3.5 rounded-full bg-[#FFFDF8]/95 border border-[#BBD6F7] shadow-sm text-xs font-bold text-[#235DA3] hover:bg-white inline-flex items-center gap-1.5"
+                className="absolute bottom-3 left-3 z-20 min-h-[38px]! sm:min-h-[42px]! px-3.5 rounded-full bg-[#FFFDF8]/95 border border-[#BBD6F7] shadow-sm text-xs font-bold text-[#235DA3] hover:bg-white inline-flex items-center gap-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 Wróć do mojego domku
@@ -222,7 +238,7 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
                 type="button"
                 aria-pressed={!isEveningDisplayed}
                 onClick={() => handleSwitchDayEvening('day')}
-                className={`min-h-[36px] px-2.5 rounded-full text-xs font-bold inline-flex items-center gap-1 transition-colors ${
+                className={`min-h-[34px]! sm:min-h-[36px]! px-2.5 rounded-full text-xs font-bold inline-flex items-center gap-1 transition-colors ${
                   !isEveningDisplayed
                     ? 'bg-[#F5A623] text-white shadow-xs'
                     : 'text-[#6E5B4F] hover:text-[#3E2F2B]'
@@ -235,7 +251,7 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
                 type="button"
                 aria-pressed={isEveningDisplayed}
                 onClick={() => handleSwitchDayEvening('evening')}
-                className={`min-h-[36px] px-2.5 rounded-full text-xs font-bold inline-flex items-center gap-1 transition-colors ${
+                className={`min-h-[34px]! sm:min-h-[36px]! px-2.5 rounded-full text-xs font-bold inline-flex items-center gap-1 transition-colors ${
                   isEveningDisplayed
                     ? 'bg-[#3D3566] text-[#FFF6DC] shadow-xs'
                     : 'text-[#6E5B4F] hover:text-[#3E2F2B]'
@@ -265,12 +281,16 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
           <div className="mt-4 w-full flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
-              disabled={postcardLoading}
+              disabled={postcardLoading || isLockedPreview}
               onClick={handleTakePostcard}
-              className="btn-puffy-amber min-h-[46px] px-5 rounded-full font-display text-sm font-bold inline-flex items-center gap-2"
+              className="btn-puffy-amber min-h-[46px] px-5 rounded-full font-display text-sm font-bold inline-flex items-center gap-2 disabled:opacity-55 disabled:cursor-not-allowed"
             >
               <Camera className="w-4 h-4" aria-hidden="true" />
-              {postcardLoading ? 'Robię zdjęcie...' : 'Zrób zdjęcie domku'}
+              {isLockedPreview
+                ? 'Najpierw odblokuj etap'
+                : postcardLoading
+                  ? 'Robię zdjęcie...'
+                  : 'Zrób zdjęcie domku'}
             </button>
             <button
               type="button"
@@ -317,7 +337,17 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
               const isPreviewingThis = previewStageId === stage.id;
               const milestone = getHouseMilestoneProgress(stage, progress);
               const isFreeMilestoneReady = !owned && Boolean(milestone?.met);
-              const canAfford = !owned && !milestone && availableStars >= stage.priceStars;
+              const prereqStage = stage.requiresStageId
+                ? getHouseItemById(stage.requiresStageId)
+                : undefined;
+              const missingPrereq = Boolean(
+                stage.requiresStageId && !ownedSet.has(stage.requiresStageId)
+              );
+              const canAfford =
+                !owned &&
+                !milestone &&
+                !missingPrereq &&
+                availableStars >= stage.priceStars;
 
               return (
                 <article
@@ -478,6 +508,14 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
                               Zdobądź w grze
                             </span>
                           )
+                        ) : missingPrereq ? (
+                          <button
+                            type="button"
+                            disabled
+                            className="min-h-[42px] px-2 rounded-full bg-[#F0E6D8] text-[#7D6C5F] font-display text-[11px] font-bold cursor-not-allowed leading-tight"
+                          >
+                            {`Najpierw Etap ${prereqStage?.stageNumber ?? 4}`}
+                          </button>
                         ) : (
                           <button
                             type="button"
@@ -521,6 +559,9 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
       {/* House Postcard Preview Modal */}
       {postcardUrl && (
         <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPostcardUrl(null);
+          }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#3E2F2B]/55 p-4"
           role="dialog"
           aria-modal="true"
@@ -531,7 +572,7 @@ export const MathHouseView: React.FC<MathHouseViewProps> = ({
               type="button"
               onClick={() => setPostcardUrl(null)}
               aria-label="Zamknij podgląd zdjęcia domku"
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#FAF3E8] border border-[#E7D8C5] flex items-center justify-center text-[#6E5B4F] hover:text-[#3E2F2B]"
+              className="absolute top-4 right-4 w-11 h-11 min-h-0! rounded-full bg-[#FAF3E8] border border-[#E7D8C5] flex items-center justify-center text-[#6E5B4F] hover:text-[#3E2F2B]"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>

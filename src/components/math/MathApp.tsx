@@ -209,7 +209,6 @@ export const MathApp: React.FC<MathAppProps> = ({
       <MathHouseView
         progress={progress}
         availableStars={availableStars}
-        equippedAccessories={equippedAccessories}
         soundEffectsEnabled={soundEffectsEnabled}
         onBuyOrClaimItem={onBuyOrClaimHouseItem}
         onTogglePlaceItem={onTogglePlaceHouseItem}

@@ -227,6 +227,10 @@ test('getSharedAvailableStars combines English and Multiplication stars safely',
   assert.equal(getSharedAvailableStars({ stars: 2, starsSpent: 10 }, 3), 0);
   assert.equal(getSharedAvailableStars({ stars: 5, starsSpent: 0 }, -4), 5);
   assert.equal(getSharedAvailableStars({ stars: 5, starsSpent: 0 }, Number.NaN), 5);
+  assert.equal(getSharedAvailableStars({ stars: 10, starsSpent: 0 }, 0, 3), 7);
+  assert.equal(getSharedAvailableStars({ stars: 4, starsSpent: 2 }, 3, 10), 0);
+  assert.equal(getSharedAvailableStars({ stars: 5, starsSpent: 0 }, 0, -4), 5);
+  assert.equal(getSharedAvailableStars({ stars: 5, starsSpent: 0 }, 0, Number.NaN), 5);
 });
 
 test('getRemainingSharedBonusStars deducts bonus stars spent in other modules', () => {

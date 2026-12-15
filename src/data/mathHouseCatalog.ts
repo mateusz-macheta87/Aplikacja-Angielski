@@ -18,6 +18,8 @@ export interface HouseStageUpgrade {
   priceStars: number;
   /** Present on exclusive Multiplication milestone rewards (free once earned). */
   milestone?: HouseMilestone;
+  /** Optional prerequisite stage id that must be unlocked first. */
+  requiresStageId?: string;
   /** Cheerful Polish reaction shown when viewing or unlocking this stage. */
   reactionPl: string;
   /** True for the candlelit starry twilight painting. */
@@ -85,6 +87,7 @@ export const HOUSE_CATALOG: HouseStageUpgrade[] = [
     descriptionPl:
       'Za okrągłym oknem świeci księżyc i gwiazdy, a lampka ze świetlikami otula cały domek ciepłym światłem.',
     priceStars: 5,
+    requiresStageId: 'house-stage-4',
     reactionPl: 'Dobranoc, leśni przyjaciele! Przy blasku świetlików śni się najpiękniej.',
     isEveningScene: true,
   },
@@ -148,8 +151,19 @@ export function canUnlockHouseItem(
   availableStars: number
 ): boolean {
   if (progress.houseOwned.includes(item.id)) return false;
+  if (item.requiresStageId && !progress.houseOwned.includes(item.requiresStageId)) return false;
   if (item.milestone) return isHouseMilestoneMet(item, progress);
   return availableStars >= item.priceStars;
+}
+
+/** Highest owned daytime cottage stage, or the starter cottage if none are owned. */
+export function getHighestOwnedDayStageId(progress: MultProgress): string {
+  const owned = new Set(progress.houseOwned);
+  for (let i = HOUSE_CATALOG.length - 1; i >= 0; i -= 1) {
+    const stage = HOUSE_CATALOG[i];
+    if (!stage.isEveningScene && owned.has(stage.id)) return stage.id;
+  }
+  return HOUSE_STARTER_STAGE_ID;
 }
 
 /**

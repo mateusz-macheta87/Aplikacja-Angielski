@@ -178,10 +178,10 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
       } else {
         setHelpOpen(true);
         if (soundEffectsEnabled) {
-          if (mode !== 'riddle') {
-            speakMathClips([answerClipKey(question.fact)], speakableAnswer(question.fact));
-          } else {
+          if (mode === 'riddle' || question.type === 'dots' || question.type === 'addition') {
             speakMathClips(['riddle:almost'], 'Prawie! Policz po kolei.');
+          } else {
+            speakMathClips([answerClipKey(question.fact)], speakableAnswer(question.fact));
           }
         }
       }
@@ -210,13 +210,13 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
 
   // new kinds of questions read their instruction (or the story) aloud
   useEffect(() => {
-    if (!question || !soundEffectsEnabled || !NARRATED_TYPES.has(question.type)) return;
+    if (finished || !question || !soundEffectsEnabled || !NARRATED_TYPES.has(question.type)) return;
     const t = window.setTimeout(
       () => speakMathClips(questionClipKeys(question), speakableQuestion(question)),
       250
     );
     return () => window.clearTimeout(t);
-  }, [question, soundEffectsEnabled]);
+  }, [finished, question, soundEffectsEnabled]);
 
   // physical keyboard (iPad with keyboard, laptop)
   useEffect(() => {
@@ -714,19 +714,32 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
                     className="shrink-0"
                   />
                   <div className="space-y-2 text-center sm:text-left">
-                    <p className="text-base font-bold text-[#3E2F2B]">
-                      {dotRowsText(fact.a, fact.b)}
-                    </p>
-                    <p className="font-display text-lg font-bold text-[#2F6DB5] tabular-nums break-words">
-                      {phase === 'ask' ? repeatedAdditionPrompt(fact) : repeatedAdditionText(fact)}
-                    </p>
-                    <p className="text-xs font-semibold text-[#755F51]">
-                      Stukaj rzędy koralików, żeby policzyć po {fact.b}.
-                    </p>
-                    {(phase === 'wrong' || phase === 'correct') && (
-                      <p className="text-sm font-bold text-[#755F51] tabular-nums">
-                        Licz co {fact.b}: {skipCountSequence(fact).join(', ')}
-                      </p>
+                    {question.type === 'addition' && phase === 'ask' ? (
+                      <>
+                        <p className="text-base font-bold text-[#3E2F2B]">
+                          Policz, ile jest rzędów po {fact.b} koralików.
+                        </p>
+                        <p className="text-xs font-semibold text-[#755F51]">
+                          Stukaj rzędy koralików, żeby policzyć je po kolei.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-base font-bold text-[#3E2F2B]">
+                          {dotRowsText(fact.a, fact.b)}
+                        </p>
+                        <p className="font-display text-lg font-bold text-[#2F6DB5] tabular-nums break-words">
+                          {phase === 'ask' ? repeatedAdditionPrompt(fact) : repeatedAdditionText(fact)}
+                        </p>
+                        <p className="text-xs font-semibold text-[#755F51]">
+                          Stukaj rzędy koralików, żeby policzyć po {fact.b}.
+                        </p>
+                        {(phase === 'wrong' || phase === 'correct') && (
+                          <p className="text-sm font-bold text-[#755F51] tabular-nums">
+                            Licz co {fact.b}: {skipCountSequence(fact).join(', ')}
+                          </p>
+                        )}
+                      </>
                     )}
                   </div>
                 </>

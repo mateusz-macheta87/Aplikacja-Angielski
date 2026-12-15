@@ -145,8 +145,13 @@ export default function App() {
   );
 
   const sharedAvailableStars = useMemo(
-    () => getSharedAvailableStars(activeProgress, remainingMathStars),
-    [activeProgress, remainingMathStars]
+    () =>
+      getSharedAvailableStars(
+        activeProgress,
+        remainingMathStars,
+        appState.multiplication.starsSpent
+      ),
+    [activeProgress, remainingMathStars, appState.multiplication.starsSpent]
   );
 
   const navigateTo = (next: ChildScreen) => {
@@ -241,7 +246,9 @@ export default function App() {
         activeModule.id,
         prev.multiplication.stars
       );
-      const canDeduct = curr.stars > 0 && getSharedAvailableStars(curr, remMath) > 0;
+      const canDeduct =
+        curr.stars > 0 &&
+        getSharedAvailableStars(curr, remMath, prev.multiplication.starsSpent) > 0;
       return {
         ...prev,
         progressByModule: {
@@ -318,7 +325,9 @@ export default function App() {
         activeModule.id,
         prev.multiplication.stars
       );
-      if (getSharedAvailableStars(curr, remMath) < price) return prev;
+      if (getSharedAvailableStars(curr, remMath, prev.multiplication.starsSpent) < price) {
+        return prev;
+      }
 
       return {
         ...prev,
@@ -358,6 +367,8 @@ export default function App() {
     setAppState((prev) => {
       const mult = prev.multiplication;
       if (mult.houseOwned.includes(itemId)) return prev;
+      if (item.requiresStageId && !mult.houseOwned.includes(item.requiresStageId)) return prev;
+      const nextTime = item.isEveningScene ? 'evening' : 'day';
 
       if (item.milestone) {
         if (!isHouseMilestoneMet(item, mult)) return prev;
@@ -367,6 +378,7 @@ export default function App() {
             ...mult,
             houseOwned: addUnique(mult.houseOwned, [itemId]),
             housePlaced: [itemId],
+            houseTimeOfDay: nextTime,
           },
         };
       }
@@ -379,22 +391,16 @@ export default function App() {
         activeModule.id,
         mult.stars
       );
-      if (getSharedAvailableStars(curr, remMath) < item.priceStars) return prev;
+      if (getSharedAvailableStars(curr, remMath, mult.starsSpent) < item.priceStars) return prev;
 
       return {
         ...prev,
-        progressByModule: {
-          ...prev.progressByModule,
-          [activeModule.id]: {
-            ...curr,
-            starsSpent: curr.starsSpent + item.priceStars,
-            lastPlayedAt: new Date().toISOString(),
-          },
-        },
         multiplication: {
           ...mult,
+          starsSpent: mult.starsSpent + item.priceStars,
           houseOwned: addUnique(mult.houseOwned, [itemId]),
           housePlaced: [itemId],
+          houseTimeOfDay: nextTime,
         },
       };
     });
@@ -462,13 +468,27 @@ export default function App() {
   };
 
   const handleResetProgress = (moduleId: string) => {
-    setAppState((prev) => ({
-      ...prev,
-      progressByModule: {
-        ...prev.progressByModule,
-        [moduleId]: createEmptyProgress(moduleId),
-      },
-    }));
+    setAppState((prev) => {
+      let otherSurplus = 0;
+      for (const [id, p] of Object.entries(prev.progressByModule)) {
+        if (id === moduleId || !p) continue;
+        otherSurplus += Math.max(0, (p.stars || 0) - (p.starsSpent || 0));
+      }
+      return {
+        ...prev,
+        progressByModule: {
+          ...prev.progressByModule,
+          [moduleId]: createEmptyProgress(moduleId),
+        },
+        multiplication: {
+          ...prev.multiplication,
+          starsSpent: Math.min(
+            prev.multiplication.starsSpent,
+            prev.multiplication.stars + otherSurplus
+          ),
+        },
+      };
+    });
   };
 
   return (

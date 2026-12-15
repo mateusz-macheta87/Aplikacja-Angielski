@@ -35,10 +35,12 @@ export function getAvailableStars(progress: Pick<ModuleProgress, 'stars' | 'star
 
 export function getSharedAvailableStars(
   progress: Pick<ModuleProgress, 'stars' | 'starsSpent'>,
-  extraEarnedStars = 0
+  extraEarnedStars = 0,
+  extraSpentStars = 0
 ): number {
   const bonus = Number.isFinite(extraEarnedStars) ? Math.max(0, Math.floor(extraEarnedStars)) : 0;
-  return Math.max(0, (progress.stars || 0) + bonus - (progress.starsSpent || 0));
+  const extraSpent = Number.isFinite(extraSpentStars) ? Math.max(0, Math.floor(extraSpentStars)) : 0;
+  return Math.max(0, (progress.stars || 0) + bonus - (progress.starsSpent || 0) - extraSpent);
 }
 
 /**

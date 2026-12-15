@@ -128,6 +128,7 @@ test('normalizeMultProgress drops junk and clamps values', () => {
     facts: { '3x4': { box: 99, correct: 2, wrong: -1 }, '9x9': { box: 1 }, junk: {} },
     stopStars: { 'table-2': 7, evil: 3 },
     stars: -5,
+    starsSpent: 12,
     completedDates: ['2026-01-01', 'nope', 3],
   });
   assert.deepEqual(Object.keys(p.facts), ['3x4']);
@@ -135,6 +136,9 @@ test('normalizeMultProgress drops junk and clamps values', () => {
   assert.equal(p.facts['3x4'].wrong, 0);
   assert.deepEqual(p.stopStars, { 'table-2': 3 });
   assert.equal(p.stars, 0);
+  assert.equal(p.starsSpent, 12);
+  assert.equal(normalizeMultProgress({ starsSpent: -4 }).starsSpent, 0);
+  assert.equal(normalizeMultProgress({ starsSpent: Number.NaN }).starsSpent, 0);
   assert.deepEqual(p.completedDates, ['2026-01-01']);
   assert.deepEqual(normalizeMultProgress('x'), createEmptyMultProgress());
   assert.equal(parseFactKey('__proto__'), null);
@@ -309,6 +313,7 @@ test('Domek Iskierki: full-scene upgrades unlock via stars or milestones and res
     canUnlockHouseItem,
     getActiveHouseStageId,
     getClaimableHouseItems,
+    getHighestOwnedDayStageId,
     getHouseItemById,
     getHouseMilestoneProgress,
   } = await import('../data/mathHouseCatalog');
@@ -348,6 +353,18 @@ test('Domek Iskierki: full-scene upgrades unlock via stars or milestones and res
   };
   const stage4 = getHouseItemById('house-stage-4')!;
   assert.equal(getHouseMilestoneProgress(stage4, fiveStops)?.met, true);
+
+  // Stage 5 requires Stage 4 first
+  const stage5 = getHouseItemById('house-stage-5')!;
+  assert.equal(canUnlockHouseItem(stage5, empty, 99), false);
+  assert.equal(canUnlockHouseItem(stage5, { ...empty, houseOwned: ['house-stage-4'] }, 5), true);
+
+  // Highest daytime stage resolves safely even if Stage 4 is missing
+  assert.equal(getHighestOwnedDayStageId({ ...empty, houseOwned: ['house-stage-5'] }), HOUSE_STARTER_STAGE_ID);
+  assert.equal(
+    getHighestOwnedDayStageId({ ...empty, houseOwned: ['house-stage-1', 'house-stage-5'] }),
+    'house-stage-1'
+  );
 });
 
 
