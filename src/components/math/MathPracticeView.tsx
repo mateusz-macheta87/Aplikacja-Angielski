@@ -717,7 +717,7 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
                     {question.type === 'addition' && phase === 'ask' ? (
                       <>
                         <p className="text-base font-bold text-[#3E2F2B]">
-                          Policz, ile jest rzędów po {fact.b} koralików.
+                          Policz, ile jest rzędów po {fact.b} {fact.b < 5 ? 'koraliki' : 'koralików'}.
                         </p>
                         <p className="text-xs font-semibold text-[#755F51]">
                           Stukaj rzędy koralików, żeby policzyć je po kolei.
