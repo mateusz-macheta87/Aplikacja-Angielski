@@ -1,6 +1,7 @@
 // Multiplication branch engine: facts a × b with factors 1–10 and product ≤ 65.
 // Pure functions only (randomness is injected) so everything here is testable.
 import { STORY_IDS, StoryId, canTellStory, storyClipKeys, storySentences } from '../data/mathStories';
+import { HOUSE_ITEM_IDS } from '../data/mathHouseCatalog';
 
 export const MAX_PRODUCT = 65;
 export const MAX_FACTOR = 10;
@@ -21,6 +22,8 @@ export interface MultFactStat {
   wrong: number;
 }
 
+export type HouseTimeOfDay = 'day' | 'evening';
+
 export interface MultProgress {
   facts: Record<string, MultFactStat>;
   stopStars: Record<string, number>;
@@ -28,6 +31,9 @@ export interface MultProgress {
   completedDates: string[];
   bestLightning: number;
   sessions: number;
+  houseOwned: string[];
+  housePlaced: string[];
+  houseTimeOfDay: HouseTimeOfDay;
 }
 
 export type MultStopKind = 'table' | 'mixed' | 'test';
@@ -173,6 +179,9 @@ export function createEmptyMultProgress(): MultProgress {
     completedDates: [],
     bestLightning: 0,
     sessions: 0,
+    houseOwned: [],
+    housePlaced: [],
+    houseTimeOfDay: 'day',
   };
 }
 
@@ -211,6 +220,24 @@ export function normalizeMultProgress(raw: unknown): MultProgress {
     base.completedDates = r.completedDates
       .filter((d): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d))
       .slice(-400);
+  }
+  if (Array.isArray(r.houseOwned)) {
+    base.houseOwned = Array.from(
+      new Set(
+        r.houseOwned.filter((id): id is string => typeof id === 'string' && HOUSE_ITEM_IDS.has(id))
+      )
+    );
+  }
+  if (Array.isArray(r.housePlaced)) {
+    const ownedSet = new Set(base.houseOwned);
+    base.housePlaced = Array.from(
+      new Set(
+        r.housePlaced.filter((id): id is string => typeof id === 'string' && ownedSet.has(id))
+      )
+    );
+  }
+  if (r.houseTimeOfDay === 'evening' || r.houseTimeOfDay === 'day') {
+    base.houseTimeOfDay = r.houseTimeOfDay;
   }
   return base;
 }

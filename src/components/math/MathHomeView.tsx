@@ -3,6 +3,7 @@ import {
   Check,
   ChevronRight,
   Flame,
+  Gift,
   Lock,
   Play,
   Star,
@@ -25,7 +26,12 @@ import {
   getLast7DaysCalendar,
 } from '../../engine/gameEngine';
 import { playToneEffect, speakMathClips } from '../../engine/audioEngine';
-import { STORYBOOK_ART } from '../../data/storybookArt';
+import { HOUSE_STAGE_ART_MAP, STORYBOOK_ART } from '../../data/storybookArt';
+import {
+  HOUSE_CATALOG,
+  getActiveHouseStageId,
+  getClaimableHouseItems,
+} from '../../data/mathHouseCatalog';
 import type { AppBranch } from '../../types/curriculum';
 import { MascotAvatar } from '../storybook/MascotAvatar';
 import { BranchSwitcher } from '../storybook/BranchSwitcher';
@@ -42,6 +48,7 @@ interface MathHomeViewProps {
   onOpenRiddles: () => void;
   onOpenTricky: () => void;
   onOpenGrid: () => void;
+  onOpenHouse: () => void;
   onOpenWardrobe: () => void;
   onOpenParent: () => void;
 }
@@ -107,6 +114,7 @@ export const MathHomeView: React.FC<MathHomeViewProps> = ({
   onOpenRiddles,
   onOpenTricky,
   onOpenGrid,
+  onOpenHouse,
   onOpenWardrobe,
   onOpenParent,
 }) => {
@@ -122,6 +130,7 @@ export const MathHomeView: React.FC<MathHomeViewProps> = ({
   const tricky = getTrickyFacts(progress);
   const calendarDays = getLast7DaysCalendar(progress.completedDates);
   const streak = getCurrentStreak(progress.completedDates);
+  const claimableHouseItems = getClaimableHouseItems(progress);
 
   useEffect(() => {
     return () => {
@@ -245,9 +254,9 @@ export const MathHomeView: React.FC<MathHomeViewProps> = ({
             type="button"
             onClick={() => {
               playToneEffect('tap', soundEffectsEnabled);
-              onOpenWardrobe();
+              onOpenHouse();
             }}
-            aria-label={`Masz ${availableStars} gwiazdek do wydania w Garderobie Iskierki`}
+            aria-label={`Masz ${availableStars} gwiazdek do wydania w Domku Iskierki`}
             className="btn-puffy-white min-h-[46px] px-4 py-2 rounded-full inline-flex items-center gap-2 text-sm font-bold text-[#3E2F2B] whitespace-nowrap shrink-0 tabular-nums"
           >
             <Star className="w-5 h-5 fill-[#F5A623] text-[#D9820B]" aria-hidden="true" />
@@ -487,7 +496,56 @@ export const MathHomeView: React.FC<MathHomeViewProps> = ({
           ))}
         </div>
 
-        {/* Shared Wardrobe Reward Banner — Math stars spend directly on Iskierka's outfits */}
+        {/* Featured Multiplication Reward: Domek Iskierki */}
+        <button
+          type="button"
+          onClick={() => {
+            playToneEffect('tap', soundEffectsEnabled);
+            onOpenHouse();
+          }}
+          className="relative w-full rounded-[28px] border-2 border-[#E6C57B] bg-gradient-to-r from-[#FFFDF7] via-[#FFF6E3] to-[#F3FAF4] shadow-[0_6px_20px_rgba(180,125,40,0.10)] p-4 sm:p-5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 text-left hover:-translate-y-0.5 hover:border-[#D9AE54] active:scale-[0.99] transition-all"
+        >
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-24 h-[74px] sm:w-28 sm:h-[84px] rounded-2xl border-2 border-[#E8CCA2] overflow-hidden shrink-0 shadow-xs bg-[#F6E5CB]">
+              <img
+                src={
+                  HOUSE_STAGE_ART_MAP[getActiveHouseStageId(progress)]?.src ??
+                  STORYBOOK_ART.houseStage0
+                }
+                alt="Akwarelowy domek Iskierki w dziupli"
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#3E2F2B] leading-tight">
+                  Domek Iskierki
+                </h3>
+                {claimableHouseItems.length > 0 && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#55B373] text-white text-xs font-extrabold inline-flex items-center gap-1 shadow-xs">
+                    <Gift className="w-3.5 h-3.5" aria-hidden="true" />
+                    Nowa nagroda!
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-sm font-semibold text-[#755F51] tabular-nums">
+                Urządzaj przytulną dziuplę krok po kroku · odblokowano{' '}
+                <span className="font-extrabold text-[#2B7A47]">
+                  {progress.houseOwned.length} z {HOUSE_CATALOG.length}
+                </span>{' '}
+                etapów
+              </p>
+            </div>
+          </div>
+          <span className="btn-puffy-amber min-h-[48px] px-5 rounded-full font-display text-sm sm:text-base font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            Urządź domek
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          </span>
+        </button>
+
+        {/* Shared Wardrobe Reward Banner — Math stars spend directly on Iskierka's outfits too */}
         <button
           type="button"
           onClick={() => {
@@ -500,14 +558,14 @@ export const MathHomeView: React.FC<MathHomeViewProps> = ({
             <MascotAvatar
               size="sm"
               equippedAccessories={equippedAccessories}
-              className="w-[72px] h-[72px] shrink-0"
+              className="w-[68px] h-[68px] shrink-0"
             />
             <div className="min-w-0">
-              <h3 className="font-display text-xl font-bold text-[#3E2F2B] leading-tight">
+              <h3 className="font-display text-lg sm:text-xl font-bold text-[#3E2F2B] leading-tight">
                 Garderoba Iskierki
               </h3>
               <p className="mt-1 text-sm font-semibold text-[#755F51] tabular-nums">
-                Gwiazdki z mnożenia zbierają się razem z angielskim · masz{' '}
+                Wspólne gwiazdki działają też w garderobie · masz{' '}
                 <span className="font-extrabold text-[#B86B0A]">
                   {formatStarsPl(availableStars)}
                 </span>{' '}
@@ -515,7 +573,7 @@ export const MathHomeView: React.FC<MathHomeViewProps> = ({
               </p>
             </div>
           </div>
-          <span className="btn-puffy-amber min-h-[46px] px-5 rounded-full font-display text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <span className="btn-puffy-white min-h-[46px] px-5 rounded-full font-display text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
             Przebierz Iskierkę
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </span>

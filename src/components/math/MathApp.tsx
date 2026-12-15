@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  HouseTimeOfDay,
   MULT_STOPS,
   MultFact,
   MultProgress,
@@ -16,6 +17,7 @@ import { MathHomeView } from './MathHomeView';
 import { MathPracticeView, PracticeMode } from './MathPracticeView';
 import { MathLightningView } from './MathLightningView';
 import { MathGridView } from './MathGridView';
+import { MathHouseView } from './MathHouseView';
 
 type MathScreen =
   | { type: 'home' }
@@ -29,7 +31,8 @@ type MathScreen =
       count: number;
     }
   | { type: 'lightning' }
-  | { type: 'grid' };
+  | { type: 'grid' }
+  | { type: 'house' };
 
 interface MathAppProps {
   progress: MultProgress;
@@ -38,6 +41,9 @@ interface MathAppProps {
   soundEffectsEnabled: boolean;
   onToggleSound: () => void;
   equippedAccessories: string[];
+  onBuyOrClaimHouseItem: (itemId: string) => void;
+  onTogglePlaceHouseItem: (itemId: string) => void;
+  onChangeHouseTimeOfDay: (mode: HouseTimeOfDay) => void;
   onChangeBranch: (b: AppBranch) => void;
   onOpenWardrobe: () => void;
   onOpenParent: () => void;
@@ -50,6 +56,9 @@ export const MathApp: React.FC<MathAppProps> = ({
   soundEffectsEnabled,
   onToggleSound,
   equippedAccessories,
+  onBuyOrClaimHouseItem,
+  onTogglePlaceHouseItem,
+  onChangeHouseTimeOfDay,
   onChangeBranch,
   onOpenWardrobe,
   onOpenParent,
@@ -195,6 +204,22 @@ export const MathApp: React.FC<MathAppProps> = ({
     return <MathGridView progress={progress} soundEffectsEnabled={soundEffectsEnabled} onBack={goHome} />;
   }
 
+  if (screen.type === 'house') {
+    return (
+      <MathHouseView
+        progress={progress}
+        availableStars={availableStars}
+        equippedAccessories={equippedAccessories}
+        soundEffectsEnabled={soundEffectsEnabled}
+        onBuyOrClaimItem={onBuyOrClaimHouseItem}
+        onTogglePlaceItem={onTogglePlaceHouseItem}
+        onChangeTimeOfDay={onChangeHouseTimeOfDay}
+        onOpenWardrobe={onOpenWardrobe}
+        onBack={goHome}
+      />
+    );
+  }
+
   return (
     <MathHomeView
       progress={progress}
@@ -208,6 +233,7 @@ export const MathApp: React.FC<MathAppProps> = ({
       onOpenRiddles={openRiddles}
       onOpenTricky={openTricky}
       onOpenGrid={() => go({ type: 'grid' })}
+      onOpenHouse={() => go({ type: 'house' })}
       onOpenWardrobe={onOpenWardrobe}
       onOpenParent={onOpenParent}
     />

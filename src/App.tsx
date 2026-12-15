@@ -14,7 +14,7 @@ import {
   loadAppState,
   saveAppState,
 } from './engine/storage';
-import { createEmptyMultProgress } from './engine/multiplication';
+import { HouseTimeOfDay, createEmptyMultProgress } from './engine/multiplication';
 import {
   formatLocalDateKey,
   getRemainingSharedBonusStars,
@@ -22,6 +22,7 @@ import {
 } from './engine/gameEngine';
 import { preloadAudioSprite, stopSpeaking } from './engine/audioEngine';
 import { STICKERS_CATALOG, WARDROBE_ACCESSORIES } from './data/rewardsCatalog';
+import { getHouseItemById, isHouseMilestoneMet } from './data/mathHouseCatalog';
 import { StorybookHomeView } from './components/views/StorybookHomeView';
 import { DictionaryView } from './components/views/DictionaryView';
 import { AudioQuizView } from './components/views/AudioQuizView';
@@ -350,6 +351,82 @@ export default function App() {
     });
   };
 
+  const handleBuyOrClaimHouseItem = (itemId: string) => {
+    const item = getHouseItemById(itemId);
+    if (!item) return;
+
+    setAppState((prev) => {
+      const mult = prev.multiplication;
+      if (mult.houseOwned.includes(itemId)) return prev;
+
+      if (item.milestone) {
+        if (!isHouseMilestoneMet(item, mult)) return prev;
+        return {
+          ...prev,
+          multiplication: {
+            ...mult,
+            houseOwned: addUnique(mult.houseOwned, [itemId]),
+            housePlaced: [itemId],
+          },
+        };
+      }
+
+      const curr =
+        prev.progressByModule[activeModule.id] ||
+        createEmptyProgress(activeModule.id);
+      const remMath = getRemainingSharedBonusStars(
+        prev.progressByModule,
+        activeModule.id,
+        mult.stars
+      );
+      if (getSharedAvailableStars(curr, remMath) < item.priceStars) return prev;
+
+      return {
+        ...prev,
+        progressByModule: {
+          ...prev.progressByModule,
+          [activeModule.id]: {
+            ...curr,
+            starsSpent: curr.starsSpent + item.priceStars,
+            lastPlayedAt: new Date().toISOString(),
+          },
+        },
+        multiplication: {
+          ...mult,
+          houseOwned: addUnique(mult.houseOwned, [itemId]),
+          housePlaced: [itemId],
+        },
+      };
+    });
+  };
+
+  const handleTogglePlaceHouseItem = (itemId: string) => {
+    const item = getHouseItemById(itemId);
+    if (!item) return;
+
+    setAppState((prev) => {
+      const mult = prev.multiplication;
+      if (!mult.houseOwned.includes(itemId)) return prev;
+      return {
+        ...prev,
+        multiplication: {
+          ...mult,
+          housePlaced: [itemId],
+        },
+      };
+    });
+  };
+
+  const handleChangeHouseTimeOfDay = (mode: HouseTimeOfDay) => {
+    setAppState((prev) => ({
+      ...prev,
+      multiplication: {
+        ...prev.multiplication,
+        houseTimeOfDay: mode,
+      },
+    }));
+  };
+
   const handleSelectModule = (moduleId: string) => {
     setAppState((prev) => ({
       ...prev,
@@ -410,6 +487,9 @@ export default function App() {
               setAppState((prev) => ({ ...prev, soundEffectsEnabled: !prev.soundEffectsEnabled }))
             }
             equippedAccessories={activeProgress.equippedAccessories}
+            onBuyOrClaimHouseItem={handleBuyOrClaimHouseItem}
+            onTogglePlaceHouseItem={handleTogglePlaceHouseItem}
+            onChangeHouseTimeOfDay={handleChangeHouseTimeOfDay}
             onChangeBranch={handleChangeBranch}
             onOpenWardrobe={() => navigateTo({ type: 'wardrobe' })}
             onOpenParent={() => navigateTo({ type: 'parent' })}
@@ -590,6 +670,7 @@ export default function App() {
             availableStars={sharedAvailableStars}
             soundEffectsEnabled={appState.soundEffectsEnabled}
             onBackToMap={() => navigateTo({ type: 'map' })}
+            backLabel={appState.branch === 'math' ? 'Mnożenie' : undefined}
             onBuyAccessory={handleBuyAccessory}
             onToggleEquipAccessory={handleToggleEquipAccessory}
             onUpdateStickerPlacement={handleUpdateStickerPlacement}

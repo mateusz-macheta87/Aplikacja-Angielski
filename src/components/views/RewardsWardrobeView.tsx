@@ -34,6 +34,7 @@ interface RewardsWardrobeViewProps {
   availableStars?: number;
   soundEffectsEnabled: boolean;
   onBackToMap: () => void;
+  backLabel?: string;
   onBuyAccessory: (accessoryId: string, price: number) => void;
   onToggleEquipAccessory: (accessoryId: string) => void;
   onUpdateStickerPlacement: (stickerId: string, xPct: number, yPct: number) => void;
@@ -65,6 +66,7 @@ export const RewardsWardrobeView: React.FC<RewardsWardrobeViewProps> = ({
   availableStars: sharedAvailableStars,
   soundEffectsEnabled,
   onBackToMap,
+  backLabel,
   onBuyAccessory,
   onToggleEquipAccessory,
   onUpdateStickerPlacement,
@@ -191,6 +193,7 @@ export const RewardsWardrobeView: React.FC<RewardsWardrobeViewProps> = ({
         title="Album naklejek"
         module={module}
         onBackToMap={onBackToMap}
+        backLabel={backLabel}
         showCheatSheetButton={false}
         rightSlot={
           <span className="px-4 py-1.5 rounded-full bg-[#EAF8EE] border border-[#A7E3B9] font-display text-sm font-bold text-[#226B3B] tabular-nums">
@@ -418,6 +421,7 @@ export const RewardsWardrobeView: React.FC<RewardsWardrobeViewProps> = ({
       title="Garderoba Iskierki"
       module={module}
       onBackToMap={onBackToMap}
+      backLabel={backLabel}
       showCheatSheetButton={false}
       rightSlot={
         <span className="px-4 py-1.5 rounded-full bg-[#FEF5D9] border-2 border-[#F3DFA2] font-display text-sm font-bold text-[#784A14] inline-flex items-center gap-1.5 tabular-nums whitespace-nowrap shrink-0">

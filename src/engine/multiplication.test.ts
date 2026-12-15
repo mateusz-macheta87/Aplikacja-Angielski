@@ -287,3 +287,67 @@ test('Polish word problems agree in number and gender', () => {
     'Na każdym leżą trzy ciastka.',
   ]);
 });
+
+test('Domek Iskierki: normalizeMultProgress whitelists stage IDs and ensures placed subset of owned', () => {
+  const p = normalizeMultProgress({
+    houseOwned: ['house-stage-1', 'house-stage-1', 'evil-item', '__proto__', 123],
+    housePlaced: ['house-stage-1', 'house-stage-2', 'evil-item'],
+    houseTimeOfDay: 'evening',
+  });
+  assert.deepEqual(p.houseOwned, ['house-stage-1']);
+  assert.deepEqual(p.housePlaced, ['house-stage-1']);
+  assert.equal(p.houseTimeOfDay, 'evening');
+
+  const badTime = normalizeMultProgress({ houseTimeOfDay: 'midnight' });
+  assert.equal(badTime.houseTimeOfDay, 'day');
+});
+
+test('Domek Iskierki: full-scene upgrades unlock via stars or milestones and resolve active painting', async () => {
+  const {
+    HOUSE_CATALOG,
+    HOUSE_STARTER_STAGE_ID,
+    canUnlockHouseItem,
+    getActiveHouseStageId,
+    getClaimableHouseItems,
+    getHouseItemById,
+    getHouseMilestoneProgress,
+  } = await import('../data/mathHouseCatalog');
+
+  assert.equal(HOUSE_CATALOG.length, 5);
+
+  const empty = createEmptyMultProgress();
+  assert.deepEqual(getClaimableHouseItems(empty), []);
+  assert.equal(getActiveHouseStageId(empty), HOUSE_STARTER_STAGE_ID);
+
+  const stage1 = getHouseItemById('house-stage-1')!;
+  assert.equal(canUnlockHouseItem(stage1, empty, 2), false);
+  assert.equal(canUnlockHouseItem(stage1, empty, 3), true);
+
+  const stage2 = getHouseItemById('house-stage-2')!;
+  assert.equal(getHouseMilestoneProgress(stage2, empty)?.met, false);
+  assert.equal(canUnlockHouseItem(stage2, empty, 99), false);
+
+  // Completing 2 stops makes Stage 2 (Biblioteczka i Sówka Mądrala) claimable for free
+  const twoStops = { ...empty, stopStars: { 'table-2': 3, 'table-10': 2 } };
+  assert.equal(getHouseMilestoneProgress(stage2, twoStops)?.met, true);
+  assert.equal(canUnlockHouseItem(stage2, twoStops, 0), true);
+  assert.deepEqual(
+    getClaimableHouseItems(twoStops).map((i) => i.id),
+    ['house-stage-2']
+  );
+
+  // Claiming Stage 2 updates active cottage painting and removes it from claimable
+  const claimed = { ...twoStops, houseOwned: ['house-stage-2'], housePlaced: ['house-stage-2'] };
+  assert.deepEqual(getClaimableHouseItems(claimed), []);
+  assert.equal(getActiveHouseStageId(claimed), 'house-stage-2');
+
+  // Completing 5 stops unlocks Stage 4 (Domek Mistrzyni)
+  const fiveStops = {
+    ...empty,
+    stopStars: { 'table-2': 3, 'table-10': 3, 'table-5': 3, 'table-3': 2, 'table-4': 2 },
+  };
+  const stage4 = getHouseItemById('house-stage-4')!;
+  assert.equal(getHouseMilestoneProgress(stage4, fiveStops)?.met, true);
+});
+
+

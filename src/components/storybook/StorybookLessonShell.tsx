@@ -8,6 +8,7 @@ interface StorybookLessonShellProps {
   title: string;
   module: LessonModule;
   onBackToMap: () => void;
+  backLabel?: string;
   totalSteps?: number;
   currentStepIndex?: number; // 0-based
   showCheatSheetButton?: boolean;
@@ -19,6 +20,7 @@ export const StorybookLessonShell: React.FC<StorybookLessonShellProps> = ({
   title,
   module,
   onBackToMap,
+  backLabel = 'Mapa',
   totalSteps,
   currentStepIndex,
   showCheatSheetButton = true,
@@ -38,7 +40,7 @@ export const StorybookLessonShell: React.FC<StorybookLessonShellProps> = ({
             className="btn-puffy-white min-h-[46px] px-4 py-2 rounded-full text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            Mapa
+            {backLabel}
           </button>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#3E2F2B]">
             {title}

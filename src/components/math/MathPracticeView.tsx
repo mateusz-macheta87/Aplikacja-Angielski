@@ -409,23 +409,36 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
       break;
     case 'sequence':
       questionBody = (
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-3.5 w-full">
           <p className="text-base sm:text-lg font-bold text-[#755F51]">Licz co {fact.b}:</p>
-          <p
-            className={`${bigText} text-5xl sm:text-6xl flex flex-wrap items-end justify-center gap-x-1 gap-y-3 py-2`}
+          <ol
+            className="flex flex-wrap items-center justify-center gap-y-3 py-1"
             aria-label={`Licz co ${fact.b}: ${(question.terms ?? [])
               .map((t, i) => (i === question.gapIndex ? 'puste miejsce' : String(t)))
               .join(', ')}`}
           >
             {(question.terms ?? []).map((t, i) => (
-              <React.Fragment key={i}>
-                {i === question.gapIndex ? answerBox : <span>{t}</span>}
-                {i < (question.terms ?? []).length - 1 && (
-                  <span className="text-[#A89687] mr-3 sm:mr-4">,</span>
+              <li key={i} className="inline-flex items-center">
+                {i === question.gapIndex ? (
+                  <span className={`${bigText} text-4xl sm:text-5xl`}>{answerBox}</span>
+                ) : (
+                  <span
+                    className={`${bigText} text-4xl sm:text-5xl min-w-[68px] sm:min-w-[78px] px-3.5 py-2.5 rounded-2xl bg-gradient-to-b from-[#FFFDF8] to-[#FBF0DC] border-2 border-[#E6CCA4] shadow-[0_3px_0_#DFBE8E] text-center`}
+                  >
+                    {t}
+                  </span>
                 )}
-              </React.Fragment>
+                {i < (question.terms ?? []).length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="mx-1.5 sm:mx-2 px-2 py-0.5 rounded-full bg-[#EDF5FE] border border-[#C6DDF8] text-xs font-extrabold text-[#2F6DB5] tabular-nums"
+                  >
+                    +{fact.b}
+                  </span>
+                )}
+              </li>
             ))}
-          </p>
+          </ol>
         </div>
       );
       break;
@@ -445,6 +458,12 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
       const story = question.story ?? 'apples';
       const template = STORY_TEMPLATES[story];
       const sentences = storySentences(story, fact.a, fact.b);
+      const containerStyle =
+        story === 'cookies'
+          ? 'rounded-full bg-gradient-to-b from-white to-[#EEF5FD] border-2 border-[#A6C8EE] px-3 py-2 shadow-[0_3px_0_#C7DCF4,inset_0_2px_4px_rgba(255,255,255,0.9)]'
+          : story === 'carrots'
+            ? 'rounded-2xl bg-gradient-to-b from-[#EFF8EC] via-[#EAE3CC] to-[#DFC8A4] border-2 border-[#94C488] px-2.5 py-2 shadow-[0_3px_0_#B7D4A9]'
+            : 'rounded-t-xl rounded-b-[22px] bg-gradient-to-b from-[#FFF6E3] to-[#F5DCAD] border-2 border-[#D6A662] px-2.5 py-2 shadow-[0_3px_0_#CFA05C]';
       questionBody = (
         <div className="flex flex-col items-center gap-4 w-full">
           <div className="space-y-1 text-center">
@@ -458,16 +477,22 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
             ))}
           </div>
           <ul
-            className="flex flex-wrap justify-center gap-2 max-w-full"
+            className="flex flex-wrap justify-center gap-2.5 max-w-full"
             aria-label={`${fact.a} razy po ${fact.b}`}
           >
             {Array.from({ length: fact.a }, (_, g) => (
               <li
                 key={g}
-                className="rounded-2xl bg-[#FFF3DF] border-2 border-[#EBCB9E] px-1.5 py-1 grid gap-0.5 text-lg sm:text-xl leading-none"
+                className={`relative grid gap-1 text-lg sm:text-xl leading-none place-items-center ${containerStyle}`}
                 style={{ gridTemplateColumns: `repeat(${Math.min(fact.b, 5)}, minmax(0, 1fr))` }}
-                title={template.containerLabel}
+                title={`${template.containerLabel} ${g + 1}`}
               >
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-2 -left-1.5 w-5 h-5 rounded-full bg-[#FFFDF8] border border-[#DFC7A6] text-[10px] font-extrabold text-[#755F51] flex items-center justify-center shadow-2xs tabular-nums"
+                >
+                  {g + 1}
+                </span>
                 {Array.from({ length: fact.b }, (_, k) => (
                   <span key={k} aria-hidden="true">
                     {template.itemEmoji}

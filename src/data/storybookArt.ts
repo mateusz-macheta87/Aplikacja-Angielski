@@ -36,12 +36,40 @@ export const STORYBOOK_ART = {
   comicPanel3Shorts: assetUrl('src/assets/images/comic_panel_3_shorts_1795436047988.webp'),
   comicPanel4Party: assetUrl('src/assets/images/comic_panel_4_party_1795436047047.webp'),
 
-  // Multiplication Branch Watercolor Badges
+  // Multiplication Branch Watercolor Badges & Domek Iskierki (unified full-scene paintings)
   mathRiddles: assetUrl('src/assets/images/icon_math_riddles_1797282434707.webp'),
   mathTarget: assetUrl('src/assets/images/icon_math_target_1797282436933.webp'),
   mathAbacus: assetUrl('src/assets/images/icon_math_abacus_1797282437444.webp'),
   mathMixed: assetUrl('src/assets/images/icon_math_mixed_1797282437623.webp'),
+  houseStage0: assetUrl('src/assets/images/house_stage_0.webp'),
 } as const;
+
+export const HOUSE_STAGE_ART_MAP: Record<string, ItemArtEntry> = {
+  'house-stage-0': {
+    src: assetUrl('src/assets/images/house_stage_0.webp'),
+    altPl: 'Słoneczny domek Iskierki w dziupli na start — Iskierka macha na powitanie',
+  },
+  'house-stage-1': {
+    src: assetUrl('src/assets/images/house_stage_1.webp'),
+    altPl: 'Domek Iskierki z łóżeczkiem w gwiazdki, plecionym dywanikiem i drewnianym liczydłem',
+  },
+  'house-stage-2': {
+    src: assetUrl('src/assets/images/house_stage_2.webp'),
+    altPl: 'Domek Iskierki z leśną biblioteczką, globusem i Sówką Mądralą na pieńku',
+  },
+  'house-stage-3': {
+    src: assetUrl('src/assets/images/house_stage_3.webp'),
+    altPl: 'Domek Iskierki z Jeżykiem z koszykiem jabłek i ciastek oraz Skrzynią Skarbów',
+  },
+  'house-stage-4': {
+    src: assetUrl('src/assets/images/house_stage_4.webp'),
+    altPl: 'W pełni urządzony Domek Mistrzyni z lampką ze świetlikami, girlandą ze stokrotek i Złotym Pucharem',
+  },
+  'house-stage-5': {
+    src: assetUrl('src/assets/images/house_stage_5_evening.webp'),
+    altPl: 'Magiczny Wieczór w Domku Iskierki z księżycem za oknem i ciepłym blaskiem świetlików',
+  },
+};
 
 export interface ItemArtEntry {
   src: string;
