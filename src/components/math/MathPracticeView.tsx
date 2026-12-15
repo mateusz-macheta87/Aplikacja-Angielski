@@ -163,10 +163,12 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
         timerRef.current = window.setTimeout(goNext, 1800);
       } else {
         setHelpOpen(true);
-        if (mode !== 'riddle') {
-          speakMathClips([answerClipKey(question.fact)], speakableAnswer(question.fact));
-        } else {
-          speakMathClips(['riddle:almost'], 'Prawie! Policz po kolei.');
+        if (soundEffectsEnabled) {
+          if (mode !== 'riddle') {
+            speakMathClips([answerClipKey(question.fact)], speakableAnswer(question.fact));
+          } else {
+            speakMathClips(['riddle:almost'], 'Prawie! Policz po kolei.');
+          }
         }
       }
     },
@@ -400,6 +402,7 @@ export const MathPracticeView: React.FC<MathPracticeViewProps> = ({
                     rows={fact.a}
                     cols={fact.b}
                     interactive
+                    stepByStep={phase === 'ask'}
                     onRowCounted={(_r, total) => {
                       playToneEffect('tap', soundEffectsEnabled);
                       speakMathClips([`n:${total}`], String(total));

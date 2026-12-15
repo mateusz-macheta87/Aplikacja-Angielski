@@ -16,7 +16,7 @@ export const AUDIO_SPRITE_URLS: Record<AudioSpriteId, string> = {
   node1: `${BASE}assets/aistudio/New_tts_node1_4e1c5dd3.mp3`,
   node2: `${BASE}assets/aistudio/New_tts_node2_82bc5b9d.mp3`,
   node3: `${BASE}assets/aistudio/New_tts_node3_7e263853.mp3`,
-  // Polish multiplication narration, loaded only when the Mnożenie branch opens
+  // Polish multiplication narration (precached offline by PWA SW; decoded into Web Audio when Mnożenie opens)
   mathPl: `${BASE}${MATH_PL_SPRITE_FILE}`,
 };
 

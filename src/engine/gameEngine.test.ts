@@ -19,6 +19,7 @@ import {
   getAvailableStars,
   getCurrentStreak,
   getLast7DaysCalendar,
+  getRemainingSharedBonusStars,
   getSharedAvailableStars,
   getVisualKey,
   validateLessonModuleJson,
@@ -226,4 +227,32 @@ test('getSharedAvailableStars combines English and Multiplication stars safely',
   assert.equal(getSharedAvailableStars({ stars: 2, starsSpent: 10 }, 3), 0);
   assert.equal(getSharedAvailableStars({ stars: 5, starsSpent: 0 }, -4), 5);
   assert.equal(getSharedAvailableStars({ stars: 5, starsSpent: 0 }, Number.NaN), 5);
+});
+
+test('getRemainingSharedBonusStars deducts bonus stars spent in other modules', () => {
+  assert.equal(
+    getRemainingSharedBonusStars({ en: { stars: 0, starsSpent: 6 } }, 'en', 10),
+    10
+  );
+  assert.equal(
+    getRemainingSharedBonusStars({ en: { stars: 0, starsSpent: 6 } }, 'science', 10),
+    4
+  );
+  assert.equal(
+    getRemainingSharedBonusStars({ en: { stars: 8, starsSpent: 6 } }, 'science', 10),
+    10
+  );
+  assert.equal(
+    getRemainingSharedBonusStars(
+      { en: { stars: 0, starsSpent: 8 }, custom: { stars: 1, starsSpent: 6 } },
+      'science',
+      10
+    ),
+    0
+  );
+  assert.equal(getRemainingSharedBonusStars({ en: { stars: 0, starsSpent: 0 } }, 'science', -5), 0);
+  assert.equal(
+    getRemainingSharedBonusStars({ en: { stars: 0, starsSpent: 0 } }, 'science', Number.NaN),
+    0
+  );
 });

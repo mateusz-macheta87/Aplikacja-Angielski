@@ -7,7 +7,7 @@ import {
   buildQuestions,
   starsForLightning,
 } from '../../engine/multiplication';
-import { playToneEffect, speakMathClips } from '../../engine/audioEngine';
+import { playToneEffect, speakMathClips, stopSpeaking } from '../../engine/audioEngine';
 import { STORYBOOK_ART } from '../../data/storybookArt';
 import { StorybookCelebrationCard } from '../storybook/StorybookCelebrationCard';
 import { MathShell } from './MathShell';
@@ -58,6 +58,7 @@ export const MathLightningView: React.FC<MathLightningViewProps> = ({
   useEffect(
     () => () => {
       if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+      stopSpeaking();
     },
     []
   );
@@ -78,6 +79,7 @@ export const MathLightningView: React.FC<MathLightningViewProps> = ({
       window.clearTimeout(flashTimerRef.current);
       flashTimerRef.current = null;
     }
+    stopSpeaking();
     playToneEffect('tap', soundEffectsEnabled);
     scoreRef.current = 0;
     bestBefore.current = progress.bestLightning;

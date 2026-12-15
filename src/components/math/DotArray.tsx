@@ -9,6 +9,8 @@ interface DotArrayProps {
   highlightRows?: number;
   /** Enables Montessori row-by-row interactive skip-counting. */
   interactive?: boolean;
+  /** Advances one row at a time when tapping further down before answering. */
+  stepByStep?: boolean;
   onRowCounted?: (countedRows: number, runningTotal: number) => void;
   size?: 'sm' | 'md';
   className?: string;
@@ -41,6 +43,7 @@ export const DotArray: React.FC<DotArrayProps> = ({
   cols,
   highlightRows,
   interactive = false,
+  stepByStep = false,
   onRowCounted,
   size = 'md',
   className = '',
@@ -58,12 +61,22 @@ export const DotArray: React.FC<DotArrayProps> = ({
         ? steppedRows
         : rows;
 
-  const dot = size === 'sm' ? 'w-3.5 h-3.5' : cols > 7 ? 'w-4 h-4 sm:w-5 sm:h-5' : 'w-5 h-5 sm:w-6 sm:h-6';
+  const compactInteractive = interactive && rows >= 7;
+  const dot =
+    size === 'sm'
+      ? 'w-3.5 h-3.5'
+      : compactInteractive
+        ? 'w-3.5 h-3.5 sm:w-4 sm:h-4'
+        : cols > 7
+          ? 'w-4 h-4 sm:w-5 sm:h-5'
+          : 'w-5 h-5 sm:w-6 sm:h-6';
   const gap = size === 'sm' ? 'gap-1' : 'gap-1.5';
 
   const handleRowSelect = (targetRows: number) => {
     if (!interactive) return;
-    const clamped = Math.max(0, Math.min(rows, targetRows));
+    const effectiveTarget =
+      stepByStep && targetRows > steppedRows + 1 ? steppedRows + 1 : targetRows;
+    const clamped = Math.max(0, Math.min(rows, effectiveTarget));
     setSteppedRows(clamped);
     if (clamped > 0) {
       onRowCounted?.(clamped, clamped * cols);
@@ -81,9 +94,9 @@ export const DotArray: React.FC<DotArrayProps> = ({
   return (
     <div className={`inline-flex flex-col items-center gap-2.5 ${className}`}>
       <div
-        role="img"
+        role={interactive ? 'group' : 'img'}
         aria-label={dotRowsText(rows, cols)}
-        className={`inline-flex flex-col ${interactive ? 'gap-1' : gap}`}
+        className={`inline-flex flex-col ${interactive ? (compactInteractive ? 'gap-0.5' : 'gap-1') : gap}`}
       >
         {Array.from({ length: rows }, (_, r) => {
           const palette = ROW_BEADS[r % 2];
@@ -121,10 +134,14 @@ export const DotArray: React.FC<DotArrayProps> = ({
               key={r}
               type="button"
               onClick={() => handleRowSelect(r + 1)}
-              aria-label={`Policz do rzędu ${r + 1}: ${runningSum}`}
-              className={`flex items-center justify-between gap-3 px-2.5 py-1 rounded-xl transition-colors ${
-                isCounted ? palette.rowActive : palette.rowHover
-              }`}
+              aria-label={
+                isCounted
+                  ? `Rząd ${r + 1}, razem ${runningSum}`
+                  : `Policz rząd ${r + 1} (po ${cols})`
+              }
+              className={`flex items-center justify-between gap-3 px-2.5 rounded-xl transition-colors ${
+                compactInteractive ? 'min-h-[30px]! sm:min-h-[34px]! py-0.5' : 'min-h-[38px]! sm:min-h-[44px]! py-1'
+              } ${isCounted ? palette.rowActive : palette.rowHover}`}
             >
               {beads}
               <span
@@ -143,7 +160,7 @@ export const DotArray: React.FC<DotArrayProps> = ({
         <button
           type="button"
           onClick={handleStepNext}
-          className="min-h-[40px] px-4 rounded-full bg-white border-2 border-[#EBDAC5] hover:border-[#D9BE9C] text-xs sm:text-sm font-bold text-[#3E2F2B] inline-flex items-center gap-1.5 transition-colors shadow-[0_2px_6px_rgba(120,90,60,0.08)]"
+          className="min-h-[44px] px-4 rounded-full bg-white border-2 border-[#EBDAC5] hover:border-[#D9BE9C] text-xs sm:text-sm font-bold text-[#3E2F2B] inline-flex items-center gap-1.5 transition-colors shadow-[0_2px_6px_rgba(120,90,60,0.08)]"
         >
           {steppedRows >= rows ? (
             <>

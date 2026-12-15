@@ -15,7 +15,11 @@ import {
   saveAppState,
 } from './engine/storage';
 import { createEmptyMultProgress } from './engine/multiplication';
-import { formatLocalDateKey, getSharedAvailableStars } from './engine/gameEngine';
+import {
+  formatLocalDateKey,
+  getRemainingSharedBonusStars,
+  getSharedAvailableStars,
+} from './engine/gameEngine';
 import { preloadAudioSprite, stopSpeaking } from './engine/audioEngine';
 import { STICKERS_CATALOG, WARDROBE_ACCESSORIES } from './data/rewardsCatalog';
 import { StorybookHomeView } from './components/views/StorybookHomeView';
@@ -129,9 +133,19 @@ export default function App() {
     );
   }, [appState.progressByModule, activeModule.id]);
 
+  const remainingMathStars = useMemo(
+    () =>
+      getRemainingSharedBonusStars(
+        appState.progressByModule,
+        activeModule.id,
+        appState.multiplication.stars
+      ),
+    [appState.progressByModule, activeModule.id, appState.multiplication.stars]
+  );
+
   const sharedAvailableStars = useMemo(
-    () => getSharedAvailableStars(activeProgress, appState.multiplication.stars),
-    [activeProgress, appState.multiplication.stars]
+    () => getSharedAvailableStars(activeProgress, remainingMathStars),
+    [activeProgress, remainingMathStars]
   );
 
   const navigateTo = (next: ChildScreen) => {
@@ -216,14 +230,30 @@ export default function App() {
   };
 
   const handleToggleMastered = (wordId: string) => {
-    updateActiveProgress((curr) => {
+    setAppState((prev) => {
+      const curr =
+        prev.progressByModule[activeModule.id] ||
+        createEmptyProgress(activeModule.id);
       const exists = curr.masteredWordIds.includes(wordId);
+      const remMath = getRemainingSharedBonusStars(
+        prev.progressByModule,
+        activeModule.id,
+        prev.multiplication.stars
+      );
+      const canDeduct = curr.stars > 0 && getSharedAvailableStars(curr, remMath) > 0;
       return {
-        ...curr,
-        masteredWordIds: exists
-          ? curr.masteredWordIds.filter((id) => id !== wordId)
-          : [...curr.masteredWordIds, wordId],
-        stars: exists ? Math.max(curr.starsSpent, curr.stars - 1) : curr.stars + 1,
+        ...prev,
+        progressByModule: {
+          ...prev.progressByModule,
+          [activeModule.id]: {
+            ...curr,
+            masteredWordIds: exists
+              ? curr.masteredWordIds.filter((id) => id !== wordId)
+              : [...curr.masteredWordIds, wordId],
+            stars: exists ? (canDeduct ? curr.stars - 1 : curr.stars) : curr.stars + 1,
+            lastPlayedAt: new Date().toISOString(),
+          },
+        },
       };
     });
   };
@@ -282,7 +312,12 @@ export default function App() {
         prev.progressByModule[activeModule.id] ||
         createEmptyProgress(activeModule.id);
       if (curr.ownedAccessories.includes(accessoryId)) return prev;
-      if (getSharedAvailableStars(curr, prev.multiplication.stars) < price) return prev;
+      const remMath = getRemainingSharedBonusStars(
+        prev.progressByModule,
+        activeModule.id,
+        prev.multiplication.stars
+      );
+      if (getSharedAvailableStars(curr, remMath) < price) return prev;
 
       return {
         ...prev,
@@ -645,10 +680,20 @@ export default function App() {
             onDeleteCustomModule={handleDeleteCustomModule}
             onResetProgress={handleResetProgress}
             onResetMultProgress={() =>
-              setAppState((prev) => ({
-                ...prev,
-                multiplication: createEmptyMultProgress(),
-              }))
+              setAppState((prev) => {
+                const cleanedModules: Record<string, ModuleProgress> = {};
+                for (const [id, prog] of Object.entries(prev.progressByModule)) {
+                  cleanedModules[id] = {
+                    ...prog,
+                    starsSpent: Math.min(prog.starsSpent, prog.stars),
+                  };
+                }
+                return {
+                  ...prev,
+                  progressByModule: cleanedModules,
+                  multiplication: createEmptyMultProgress(),
+                };
+              })
             }
             onBackToMap={() => navigateTo({ type: 'map' })}
           />

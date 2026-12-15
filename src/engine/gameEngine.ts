@@ -41,6 +41,25 @@ export function getSharedAvailableStars(
   return Math.max(0, (progress.stars || 0) + bonus - (progress.starsSpent || 0));
 }
 
+/**
+ * Computes how many global bonus stars (e.g. from Multiplication) remain
+ * unspent after subtracting bonus stars already consumed by other modules.
+ */
+export function getRemainingSharedBonusStars(
+  progressByModule: Record<string, Pick<ModuleProgress, 'stars' | 'starsSpent'>>,
+  activeModuleId: string,
+  totalBonusStars = 0
+): number {
+  const total = Number.isFinite(totalBonusStars) ? Math.max(0, Math.floor(totalBonusStars)) : 0;
+  let spentByOthers = 0;
+  for (const [id, prog] of Object.entries(progressByModule || {})) {
+    if (id === activeModuleId || !prog) continue;
+    const overModule = Math.max(0, (prog.starsSpent || 0) - (prog.stars || 0));
+    spentByOthers += overModule;
+  }
+  return Math.max(0, total - spentByOthers);
+}
+
 export function getTotalMapStars(progress: Pick<ModuleProgress, 'stopStars'>): number {
   return Object.values(progress.stopStars || {}).reduce((acc, n) => acc + (n || 0), 0);
 }
